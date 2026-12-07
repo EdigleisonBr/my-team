@@ -69,3 +69,6 @@
   .table-compact-sm > :not(caption) > * > *:first-child { padding-left: 1rem; white-space: normal; }
   .table-compact-sm th { letter-spacing: 0; }
 }
+
+/* Permite reticências (text-truncate) dentro de itens flex */
+.min-w-0 { min-width: 0; }

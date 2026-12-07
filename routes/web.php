@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AthleteController;
 use App\Http\Controllers\Admin\ClubSettingsController;
+use App\Http\Controllers\Admin\CompetitionController;
 use App\Http\Controllers\Admin\OnboardingController;
 use App\Http\Controllers\Auth\InvitationController;
 use App\Http\Controllers\Platform\ClubController;
@@ -35,6 +36,10 @@ Route::middleware(['auth', 'club.active', 'club.onboarded'])->prefix('admin')->n
     // Atletas: criar e editar acontecem no painel lateral da própria lista
     Route::resource('athletes', AthleteController::class)->only(['index', 'store', 'update', 'destroy']);
     Route::put('athletes/{athlete}/status', [AthleteController::class, 'toggleStatus'])->name('athletes.status');
+
+    // Campeonatos: criar e renomear acontecem em modal na própria lista
+    Route::resource('competitions', CompetitionController::class)->only(['index', 'store', 'update', 'destroy']);
+    Route::put('competitions/{competition}/status', [CompetitionController::class, 'toggleStatus'])->name('competitions.status');
 });
 
 // Área do administrador da plataforma

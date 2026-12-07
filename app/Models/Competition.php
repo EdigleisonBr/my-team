@@ -36,6 +36,20 @@ class Competition extends Model
         return $this->hasMany(FootballMatch::class);
     }
 
+    public function isOngoing(): bool
+    {
+        return $this->status === CompetitionStatus::Ongoing;
+    }
+
+    // RN-K01: nome já usado por outro campeonato do time (sem diferenciar maiúsculas)
+    public static function nameTaken(string $name, ?int $ignoreId = null): bool
+    {
+        return static::query()
+            ->whereRaw('LOWER(name) = ?', [mb_strtolower(trim($name))])
+            ->when($ignoreId, fn ($query) => $query->whereKeyNot($ignoreId))
+            ->exists();
+    }
+
     // RN-S04: slug a partir do nome, único dentro do time
     public static function generateSlug(string $name, int $clubId, ?int $ignoreId = null): string
     {

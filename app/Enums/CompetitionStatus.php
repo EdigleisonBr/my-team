@@ -15,4 +15,12 @@ enum CompetitionStatus: string
             self::Finished => 'Encerrado',
         };
     }
+
+    public function badge(): string
+    {
+        return match ($this) {
+            self::Ongoing => 'bg-label-success',
+            self::Finished => 'bg-label-secondary',
+        };
+    }
 }
