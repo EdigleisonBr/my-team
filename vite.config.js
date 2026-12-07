@@ -1,0 +1,17 @@
+import { defineConfig } from 'vite';
+import laravel from 'laravel-vite-plugin';
+
+// O Vite compila só o código próprio; o Sneat fica em public/assets/sneat já compilado
+export default defineConfig({
+    plugins: [
+        laravel({
+            input: ['resources/css/public.css', 'resources/css/admin.css', 'resources/js/admin/app.js'],
+            refresh: true,
+        }),
+    ],
+    server: {
+        watch: {
+            ignored: ['**/storage/framework/views/**'],
+        },
+    },
+});

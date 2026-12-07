@@ -1,0 +1,64 @@
+/* Ajustes do admin sobre o tema Sneat */
+.app-brand .shield { flex: 0 0 auto; }
+.app-brand-text.team { font-size: 1.15rem; text-transform: none; color: #233446; }
+.team-colors { display: inline-flex; gap: 3px; margin-left: 6px; }
+.team-colors span { width: 9px; height: 9px; border-radius: 50%; border: 1px solid #d9dee3; }
+.comp-switch { min-width: 240px; }
+.kpi { border-radius: .5rem; padding: 1rem; background: #fff; box-shadow: 0 2px 6px 0 rgba(67,89,113,.12); height: 100%; }
+.kpi .v { font-size: 1.6rem; font-weight: 700; line-height: 1.1; }
+.kpi .l { font-size: .8rem; color: #8592a3; text-transform: uppercase; letter-spacing: .04em; }
+.result-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.result-dot.win { background: #71dd37; } .result-dot.draw { background: #8592a3; } .result-dot.loss { background: #ff3e1d; }
+.match-row { display: grid; grid-template-columns: 6px 1fr auto; gap: 0; border-bottom: 1px solid #eceef1; }
+.match-row:last-child { border-bottom: 0; }
+.match-row .strip.win { background: #71dd37; } .match-row .strip.draw { background: #8592a3; } .match-row .strip.loss { background: #ff3e1d; }
+.match-row .strip.scheduled { background: #03c3ec; } .match-row .strip.cancelled { background: #d9dee3; }
+.match-row .info { padding: .85rem 1rem; min-width: 0; }
+.match-row .acts { padding: .85rem 1rem .85rem 0; display: flex; align-items: center; gap: .25rem; }
+.score-inline { font-weight: 700; font-size: 1.05rem; color: #233446; white-space: nowrap; }
+
+/* Tela de gols */
+.goal-head { position: sticky; top: 0; z-index: 5; }
+.player { display: flex; align-items: center; gap: .75rem; padding: .6rem .25rem; border-bottom: 1px solid #f0f2f4; }
+.player:last-child { border-bottom: 0; }
+.player .ini { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: .8rem; background: rgba(var(--bs-primary-rgb), .14); color: var(--bs-primary); flex: 0 0 auto; }
+.player.has .ini { background: var(--bs-primary); color: #fff; }
+.player .nm { flex: 1; font-weight: 600; color: #566a7f; }
+.player.has .nm { color: #233446; }
+.player.special .ini { background: #fff2d6; color: #ffab00; }
+.stepper { display: inline-flex; align-items: center; border: 1px solid #d9dee3; border-radius: 999px; overflow: hidden; }
+.stepper button { width: 40px; height: 40px; border: 0; background: #fff; font-size: 1.3rem; color: var(--bs-primary); }
+.stepper button:active { background: rgba(var(--bs-primary-rgb), .14); }
+.stepper button:disabled { color: #c7cdd4; }
+.stepper .n { width: 34px; text-align: center; font-weight: 800; font-size: 1.05rem; }
+.progress-label { font-size: .85rem; }
+.save-bar { position: sticky; bottom: 0; z-index: 6; background: #fff; border-top: 1px solid #eceef1; padding: .75rem 1rem; box-shadow: 0 -4px 12px rgba(67,89,113,.08); }
+
+/* Busca de adversário */
+.typeahead { position: relative; }
+.typeahead .results { position: absolute; left: 0; right: 0; top: 100%; z-index: 20; background: #fff; border: 1px solid #d9dee3; border-radius: .375rem; box-shadow: 0 .25rem 1rem rgba(161,172,184,.45); margin-top: 4px; max-height: 320px; overflow: auto; }
+.typeahead .results a { display: flex; align-items: center; gap: .6rem; padding: .55rem .8rem; color: #566a7f; }
+.typeahead .results a:hover { background: #f5f5f9; }
+.picked { display: flex; align-items: center; gap: .6rem; border: 1px solid #d9dee3; border-radius: .375rem; padding: .45rem .8rem; }
+.similar { border: 1px dashed #ffab00; background: #fff8e8; border-radius: .5rem; padding: .75rem; }
+
+/* Passo a passo do primeiro acesso */
+.wizard-steps { display: flex; gap: .5rem; margin-bottom: 1.5rem; }
+.wizard-steps .s { flex: 1; text-align: center; font-size: .78rem; color: #a1acb8; }
+.wizard-steps .s .b { height: 6px; border-radius: 99px; background: #eceef1; margin-bottom: .4rem; }
+.wizard-steps .s.done .b, .wizard-steps .s.on .b { background: var(--bs-primary); }
+.wizard-steps .s.on { color: var(--bs-primary); font-weight: 700; }
+.shield-preview { width: 120px; height: 120px; border-radius: 1rem; background: #f5f5f9; display: grid; place-items: center; }
+.color-pick input[type=color] { width: 48px; height: 40px; padding: 2px; border-radius: .375rem; border: 1px solid #d9dee3; }
+.slug-input .input-group-text { font-size: .85rem; }
+.shield { flex: 0 0 auto; }
+
+/* Botões "label" e "text" usados nos protótipos (existem só no Sneat Pro) */
+.btn-label-primary { color: var(--bs-primary); background: rgba(var(--bs-primary-rgb), .14); border-color: transparent; }
+.btn-label-primary:hover, .btn-label-primary:focus { color: #fff; background: var(--bs-primary); }
+.btn-label-info { color: #03c3ec; background: rgba(3, 195, 236, .14); border-color: transparent; }
+.btn-label-info:hover, .btn-label-info:focus { color: #fff; background: #03c3ec; }
+.btn-text-primary { color: var(--bs-primary); background: transparent; border-color: transparent; }
+.btn-text-primary:hover, .btn-text-primary:focus { background: rgba(var(--bs-primary-rgb), .08); }
+.btn-text-secondary { color: #8592a3; background: transparent; border-color: transparent; }
+.btn-text-secondary:hover, .btn-text-secondary:focus { background: rgba(133, 146, 163, .12); }
