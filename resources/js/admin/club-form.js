@@ -1,56 +1,6 @@
 // Formulário de dados do time: prévia do escudo e das cores, checagem do endereço e passo a passo
 import { attachPhoneMask } from './phone-mask';
-
-const SUFFIXES = ['FC', 'EC', 'AC', 'DC', 'SC', 'EF', 'FF'];
-const STOPWORDS = ['e', 'de', 'da', 'do', 'das', 'dos'];
-
-// Mesma regra do componente Shield (PHP): "Nonô FC" → "NFC", "Mega Star" → "MS", "Borracharia" → "BOR"
-function initialsFor(name) {
-  const ascii = (text) => text.normalize('NFD').replace(/[̀-ͯ]/g, '');
-  let suffix = '';
-  const words = [];
-
-  name.trim().split(/\s+/).forEach((word) => {
-    if (SUFFIXES.includes(word.toUpperCase())) {
-      suffix = word.toUpperCase();
-    } else if (word && !STOPWORDS.includes(word.toLowerCase())) {
-      words.push(word);
-    }
-  });
-
-  if (words.length === 0) return suffix || '?';
-  if (words.length === 1) {
-    const word = ascii(words[0]);
-    return suffix ? word.charAt(0).toUpperCase() + suffix : word.slice(0, 3).toUpperCase();
-  }
-  return ascii(words[0].charAt(0) + words[1].charAt(0)).toUpperCase();
-}
-
-// Escudo SVG gerado, igual ao componente <x-shield>
-function shieldSvg(name, colors, size) {
-  const [primary, secondary, tertiary] = colors;
-  const initials = initialsFor(name || 'Seu time');
-  const svgNs = 'http://www.w3.org/2000/svg';
-  const path = 'M20 1 L38 7 V22 C38 34 30 41 20 45 C10 41 2 34 2 22 V7 Z';
-  const clipId = 'preview-clip';
-
-  const svg = document.createElementNS(svgNs, 'svg');
-  svg.setAttribute('width', size);
-  svg.setAttribute('height', size);
-  svg.setAttribute('viewBox', '0 0 40 46');
-  svg.setAttribute('role', 'img');
-  svg.setAttribute('aria-label', 'Prévia do escudo');
-  svg.innerHTML =
-    `<defs><clipPath id="${clipId}"><path d="${path}"/></clipPath></defs>` +
-    `<g clip-path="url(#${clipId})"><rect width="40" height="46" fill="${primary}"/>` +
-    `<rect x="0" y="27" width="40" height="5" fill="${secondary}"/><rect x="0" y="32" width="40" height="3" fill="${tertiary}"/></g>` +
-    `<path d="${path}" fill="none" stroke="rgba(0,0,0,.25)" stroke-width="1.5"/>` +
-    `<text x="20" y="22" text-anchor="middle" font-family="Public Sans,Arial" font-weight="800" font-size="${initials.length > 2 ? 11 : 13}"></text>`;
-  const text = svg.querySelector('text');
-  text.setAttribute('fill', secondary);
-  text.textContent = initials; // textContent evita injeção de HTML pelo nome
-  return svg;
-}
+import { shieldSvg } from './shield';
 
 function setupPreview(form) {
   const nameInput = form.querySelector('[data-team-name]');

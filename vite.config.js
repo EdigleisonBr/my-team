@@ -12,6 +12,7 @@ export default defineConfig({
                 'resources/js/admin/club-form.js',
                 'resources/js/admin/athletes.js',
                 'resources/js/admin/competitions.js',
+                'resources/js/admin/opponents.js',
             ],
             refresh: true,
         }),

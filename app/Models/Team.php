@@ -52,6 +52,23 @@ class Team extends Model
             ->first();
     }
 
+    public function shieldUrl(): ?string
+    {
+        return $this->shield_path ? asset(config('meutime.shield.directory').'/'.$this->shield_path) : null;
+    }
+
+    // Dados públicos do catálogo para as respostas JSON (busca, parecidos e cadastro rápido)
+    public function toCatalogArray(): array
+    {
+        return [
+            'id' => $this->id,
+            'name' => $this->name,
+            'reference' => $this->reference,
+            'shield_url' => $this->shieldUrl(),
+            'colors' => [$this->primary_color, $this->secondary_color, $this->tertiary_color],
+        ];
+    }
+
     // Time cliente dono deste registro, se houver
     public function club(): HasOne
     {

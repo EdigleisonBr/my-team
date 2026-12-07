@@ -4,6 +4,8 @@ use App\Http\Controllers\Admin\AthleteController;
 use App\Http\Controllers\Admin\ClubSettingsController;
 use App\Http\Controllers\Admin\CompetitionController;
 use App\Http\Controllers\Admin\OnboardingController;
+use App\Http\Controllers\Admin\OpponentController;
+use App\Http\Controllers\Admin\TeamCatalogController;
 use App\Http\Controllers\Auth\InvitationController;
 use App\Http\Controllers\Platform\ClubController;
 use App\Http\Controllers\Public\ClubPageController;
@@ -40,6 +42,13 @@ Route::middleware(['auth', 'club.active', 'club.onboarded'])->prefix('admin')->n
     // Campeonatos: criar e renomear acontecem em modal na própria lista
     Route::resource('competitions', CompetitionController::class)->only(['index', 'store', 'update', 'destroy']);
     Route::put('competitions/{competition}/status', [CompetitionController::class, 'toggleStatus'])->name('competitions.status');
+
+    // Adversários e catálogo compartilhado (RN-T03 a T06)
+    Route::get('opponents', [OpponentController::class, 'index'])->name('opponents.index');
+    Route::put('opponents/{team}', [OpponentController::class, 'update'])->name('opponents.update');
+    Route::get('teams/search', [TeamCatalogController::class, 'search'])->name('teams.search');
+    Route::get('teams/check', [TeamCatalogController::class, 'check'])->name('teams.check');
+    Route::post('teams', [TeamCatalogController::class, 'store'])->middleware('throttle:30,1')->name('teams.store');
 });
 
 // Área do administrador da plataforma
