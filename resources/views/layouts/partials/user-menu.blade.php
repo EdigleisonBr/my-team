@@ -1,5 +1,6 @@
 {{-- Menu do usuário na barra superior: nome, perfil, assinatura, alterar senha e sair --}}
 @php($user = auth()->user())
+@php($passwordRoute = $user->is_platform_admin ? 'platform.password.edit' : 'admin.password.edit')
 <li class="nav-item navbar-dropdown dropdown-user dropdown">
     <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown" aria-label="Menu do usuário">
         <div class="avatar avatar-online">
@@ -13,7 +14,7 @@
                 <small class="text-muted">{{ $profile }}</small>
             </div>
         </li>
-        @if (isset($activeUntil) || Route::has('admin.password.edit'))
+        @if (isset($activeUntil) || Route::has($passwordRoute))
             <li><div class="dropdown-divider"></div></li>
             @isset($activeUntil)
                 <li>
@@ -22,8 +23,8 @@
                     </div>
                 </li>
             @endisset
-            @if (Route::has('admin.password.edit'))
-                <li><a class="dropdown-item" href="{{ route('admin.password.edit') }}"><i class="bx bx-key me-2"></i>Alterar senha</a></li>
+            @if (Route::has($passwordRoute))
+                <li><a class="dropdown-item" href="{{ route($passwordRoute) }}"><i class="bx bx-key me-2"></i>Alterar senha</a></li>
             @endif
         @endif
         <li><div class="dropdown-divider"></div></li>

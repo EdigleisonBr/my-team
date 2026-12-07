@@ -31,13 +31,13 @@
             </div>
         </form>
 
-        <div class="table-responsive text-nowrap border-top">
+        <div class="table-responsive border-top">
             <table class="table table-hover mb-0">
                 <thead>
                     <tr>
                         <th>Time</th>
                         <th class="d-none d-md-table-cell">Responsável</th>
-                        <th>Ativo até</th>
+                        <th class="d-none d-sm-table-cell">Ativo até</th>
                         <th>Situação</th>
                         <th><span class="visually-hidden">Ações</span></th>
                     </tr>
@@ -59,7 +59,7 @@
                                 {{ $club->responsible_name ?? '—' }}
                                 <div class="small text-muted">{{ $club->users->first()?->email }}</div>
                             </td>
-                            <td>{{ $club->active_until->format('d/m/Y') }}</td>
+                            <td class="d-none d-sm-table-cell">{{ $club->active_until->format('d/m/Y') }}</td>
                             <td>
                                 <span class="badge {{ $subscription->badge() }}">
                                     @if ($subscription === \App\Enums\SubscriptionStatus::Expiring)
@@ -68,6 +68,7 @@
                                         {{ $subscription->label() }}
                                     @endif
                                 </span>
+                                <div class="small text-muted d-sm-none mt-1">até {{ $club->active_until->format('d/m/Y') }}</div>
                                 @unless ($club->isOnboarded())
                                     <span class="badge bg-label-info">Primeiro acesso pendente</span>
                                 @endunless

@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\OnboardingController;
 use App\Http\Controllers\Admin\OpponentController;
 use App\Http\Controllers\Admin\TeamCatalogController;
 use App\Http\Controllers\Auth\InvitationController;
+use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Platform\ClubController;
 use App\Http\Controllers\Platform\TeamController;
 use App\Http\Controllers\Public\ClubPageController;
@@ -41,6 +42,10 @@ Route::middleware(['auth', 'club.active', 'club.onboarded'])->prefix('admin')->n
     Route::get('/onboarding/done', [OnboardingController::class, 'done'])->name('onboarding.done');
     Route::get('/onboarding/slug', [OnboardingController::class, 'slug'])->name('onboarding.slug');
 
+    // Alterar senha
+    Route::get('/password', [PasswordController::class, 'edit'])->name('password.edit');
+    Route::put('/password', [PasswordController::class, 'update'])->middleware('throttle:6,1')->name('password.update');
+
     // Dados do time
     Route::get('/club', [ClubSettingsController::class, 'edit'])->name('club.edit');
     Route::put('/club', [ClubSettingsController::class, 'update'])->name('club.update');
@@ -70,6 +75,8 @@ Route::middleware(['auth', 'club.active', 'club.onboarded'])->prefix('admin')->n
 // Área do administrador da plataforma
 Route::middleware(['auth', 'platform.admin'])->prefix('platform')->name('platform.')->group(function () {
     Route::redirect('/', '/platform/clubs')->name('dashboard');
+    Route::get('/password', [PasswordController::class, 'edit'])->name('password.edit');
+    Route::put('/password', [PasswordController::class, 'update'])->middleware('throttle:6,1')->name('password.update');
 
     Route::resource('clubs', ClubController::class)->except(['show', 'destroy']);
     Route::put('clubs/{club}/suspend', [ClubController::class, 'suspend'])->name('clubs.suspend');

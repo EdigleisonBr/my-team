@@ -155,3 +155,6 @@ html { scroll-behavior: smooth; }
   .grid-teams { grid-template-columns: 1fr 1fr 1fr; }
   .home-hero h1 { font-size: 2.6rem; }
 }
+
+/* O atributo hidden sempre vence classes de display */
+[hidden] { display: none !important; }

@@ -72,3 +72,6 @@
 
 /* Permite reticências (text-truncate) dentro de itens flex */
 .min-w-0 { min-width: 0; }
+
+/* O atributo hidden sempre vence classes de display do Bootstrap (d-flex, d-block...) */
+[hidden] { display: none !important; }
