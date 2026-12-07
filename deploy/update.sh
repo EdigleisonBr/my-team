@@ -7,9 +7,9 @@ cd "$(dirname "$0")/.."
 echo "==> Baixando a versão nova"
 git pull --ff-only
 
-# O CSS/JS compilado (public/build) é gerado na máquina local com "npm run build"
+# O CSS/JS compilado (public/build) vem no Git: é gerado na máquina local com "npm run build" e commitado
 if [ ! -f public/build/manifest.json ]; then
-  echo "ERRO: public/build/manifest.json não existe. Gere com 'npm run build' na sua máquina e envie a pasta public/build." >&2
+  echo "ERRO: public/build/manifest.json não existe. Rode 'npm run build' na sua máquina, faça o commit de public/build e o push." >&2
   exit 1
 fi
 

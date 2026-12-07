@@ -1,0 +1,1 @@
+function i(t){const e=t.replace(/\D/g,"").slice(0,11);if(e.length<=2)return e?`(${e}`:"";if(e.length<=6)return`(${e.slice(0,2)}) ${e.slice(2)}`;const n=e.length===11?7:6;return`(${e.slice(0,2)}) ${e.slice(2,n)}-${e.slice(n)}`}function l(t){t&&t.addEventListener("input",()=>{t.value=i(t.value)})}export{l as a};

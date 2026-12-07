@@ -1,0 +1,116 @@
+{
+  "_phone-mask-eSAOOnnu.js": {
+    "file": "assets/phone-mask-eSAOOnnu.js",
+    "name": "phone-mask"
+  },
+  "_shield--3smKBEx.js": {
+    "file": "assets/shield--3smKBEx.js",
+    "name": "shield"
+  },
+  "_team-quick-create-upcjr-wP.js": {
+    "file": "assets/team-quick-create-upcjr-wP.js",
+    "name": "team-quick-create",
+    "imports": [
+      "_shield--3smKBEx.js"
+    ]
+  },
+  "resources/css/admin.css": {
+    "file": "assets/admin-IWJT9phy.css",
+    "src": "resources/css/admin.css",
+    "isEntry": true,
+    "name": "admin",
+    "names": [
+      "admin.css"
+    ]
+  },
+  "resources/css/public.css": {
+    "file": "assets/public-t6pv8v9T.css",
+    "src": "resources/css/public.css",
+    "isEntry": true,
+    "name": "public",
+    "names": [
+      "public.css"
+    ]
+  },
+  "resources/js/admin/app.js": {
+    "file": "assets/app-oTgJeO9H.js",
+    "name": "app",
+    "src": "resources/js/admin/app.js",
+    "isEntry": true
+  },
+  "resources/js/admin/athletes.js": {
+    "file": "assets/athletes-v1pGPG-3.js",
+    "name": "athletes",
+    "src": "resources/js/admin/athletes.js",
+    "isEntry": true,
+    "imports": [
+      "_phone-mask-eSAOOnnu.js"
+    ]
+  },
+  "resources/js/admin/club-form.js": {
+    "file": "assets/club-form-BoQPIylB.js",
+    "name": "club-form",
+    "src": "resources/js/admin/club-form.js",
+    "isEntry": true,
+    "imports": [
+      "_phone-mask-eSAOOnnu.js",
+      "_shield--3smKBEx.js"
+    ]
+  },
+  "resources/js/admin/competitions.js": {
+    "file": "assets/competitions-BXTtjNkR.js",
+    "name": "competitions",
+    "src": "resources/js/admin/competitions.js",
+    "isEntry": true
+  },
+  "resources/js/admin/match-form.js": {
+    "file": "assets/match-form-CdSHEZrS.js",
+    "name": "match-form",
+    "src": "resources/js/admin/match-form.js",
+    "isEntry": true,
+    "imports": [
+      "_shield--3smKBEx.js",
+      "_team-quick-create-upcjr-wP.js"
+    ]
+  },
+  "resources/js/admin/match-goals.js": {
+    "file": "assets/match-goals-DjKTXxBV.js",
+    "name": "match-goals",
+    "src": "resources/js/admin/match-goals.js",
+    "isEntry": true
+  },
+  "resources/js/admin/matches.js": {
+    "file": "assets/matches-BGjYfItV.js",
+    "name": "matches",
+    "src": "resources/js/admin/matches.js",
+    "isEntry": true
+  },
+  "resources/js/admin/opponents.js": {
+    "file": "assets/opponents-5JrqJF7b.js",
+    "name": "opponents",
+    "src": "resources/js/admin/opponents.js",
+    "isEntry": true,
+    "imports": [
+      "_team-quick-create-upcjr-wP.js",
+      "_shield--3smKBEx.js"
+    ]
+  },
+  "resources/js/platform/teams.js": {
+    "file": "assets/teams-BKi4JJzU.js",
+    "name": "teams",
+    "src": "resources/js/platform/teams.js",
+    "isEntry": true
+  },
+  "resources/js/public/club.js": {
+    "file": "assets/club-BNiLeF7h.js",
+    "name": "club",
+    "src": "resources/js/public/club.js",
+    "isEntry": true
+  },
+  "resources/js/public/home.js": {
+    "file": "assets/home-D6Imi_ha.js",
+    "name": "home",
+    "src": "resources/js/public/home.js",
+    "isEntry": true
+  }
+}

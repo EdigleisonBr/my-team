@@ -47,7 +47,7 @@ ln -s ~/meu-time/public PASTA_DO_SUBDOMINIO
 php artisan migrate --force
 php artisan db:seed --class=PlatformAdminSeeder --force
 
-# 7. CSS/JS compilado: confira se public/build/manifest.json existe (ver a Parte 4)
+# 7. O CSS/JS compilado (public/build) já vem no Git: nada a fazer
 
 # 8. Pasta dos escudos e caches de produção
 mkdir -p public/uploads/shields && chmod 775 public/uploads/shields
@@ -67,7 +67,7 @@ Depois do passo 6, a senha do administrador da plataforma pode sair do `.env`. A
 
 ## Parte 4 · Atualizações
 
-1. Na sua máquina, rode `npm run build` e envie a pasta `public/build` para o servidor.
+1. Na sua máquina, rode `npm run build` sempre que mudar CSS ou JS. Faça o commit da pasta `public/build` junto com a mudança e o push.
 2. Pelo SSH, rode:
 
 ```bash
@@ -84,7 +84,7 @@ O script faz isto:
 - refaz os caches;
 - tira o site da manutenção.
 
-Se `public/build` não existir, ele para antes de mexer em qualquer coisa.
+Se `public/build` não existir (alguém esqueceu o build no commit), ele para antes de mexer em qualquer coisa.
 
 ## Backup (RNF-06)
 
