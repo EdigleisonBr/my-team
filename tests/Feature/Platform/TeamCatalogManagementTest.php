@@ -10,6 +10,7 @@ use App\Models\Team;
 use App\Models\User;
 use App\Services\PublicPageService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
 use Tests\TestCase;
@@ -77,6 +78,22 @@ class TeamCatalogManagementTest extends TestCase
             'name' => 'Mega Star FC', 'primary_color' => '#b91c1c', 'secondary_color' => '#ffffff', 'tertiary_color' => '#111827', 'colors_changed' => 1,
         ]);
         $this->assertSame('#b91c1c', $team->fresh()->primary_color);
+    }
+
+    public function test_admin_uploads_a_shield_for_any_team(): void
+    {
+        $team = Club::factory()->create()->team; // até o time de um cliente
+
+        $this->put(route('platform.teams.update', $team), [
+            'name' => $team->name,
+            'shield' => UploadedFile::fake()->image('escudo.png', 400, 300),
+        ])->assertRedirect(route('platform.teams.index'));
+
+        $path = $team->fresh()->shield_path;
+        $this->assertNotNull($path);
+        $file = public_path(config('meutime.shield.directory').'/'.$path);
+        $this->assertFileExists($file);
+        File::delete($file);
     }
 
     public function test_edit_respects_the_unique_name_and_reference(): void
