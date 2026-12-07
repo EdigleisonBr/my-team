@@ -3,7 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToClub;
-use App\Services\ScorerRankingService;
+use App\Services\ClubStatsService;
 use Carbon\CarbonInterface;
 use Database\Factories\AthleteFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -11,7 +11,6 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Facades\Cache;
 
 // Jogador do elenco de um time cliente (RN-A01)
 class Athlete extends Model
@@ -29,21 +28,22 @@ class Athlete extends Model
         'is_active',
     ];
 
-    // A artilharia guarda o apelido em cache: trocar o apelido limpa o cache dos campeonatos do time
+    // A artilharia e a página pública guardam o apelido em cache: trocar o apelido limpa o cache dos campeonatos do time
     protected static function booted(): void
     {
         static::updated(function (self $athlete) {
             if ($athlete->wasChanged('nickname')) {
                 Competition::withoutGlobalScopes()->where('club_id', $athlete->club_id)->pluck('id')
-                    ->each(fn (int $competitionId) => Cache::forget(ScorerRankingService::cacheKey($athlete->club_id, $competitionId)));
+                    ->each(fn (int $competitionId) => ClubStatsService::forget($athlete->club_id, $competitionId));
             }
         });
     }
 
-    // RN-E04: ativos que fazem aniversário no mês, em ordem de dia
-    public static function birthdaysInMonth(CarbonInterface $date): Collection
+    // RN-E04: ativos que fazem aniversário no mês, em ordem de dia (a página pública informa o time explicitamente)
+    public static function birthdaysInMonth(CarbonInterface $date, ?int $clubId = null): Collection
     {
         return static::query()
+            ->when($clubId, fn (Builder $query) => $query->where('club_id', $clubId))
             ->active()
             ->whereNotNull('birth_date')
             ->get()

@@ -13,7 +13,12 @@ use App\Http\Controllers\Auth\InvitationController;
 use App\Http\Controllers\Platform\ClubController;
 use App\Http\Controllers\Public\ClubPageController;
 use App\Http\Controllers\Public\HomeController;
+use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
+use Illuminate\Cookie\Middleware\EncryptCookies;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 // Página inicial da plataforma (completa na etapa E9)
 Route::get('/', HomeController::class)->name('home');
@@ -70,7 +75,11 @@ Route::middleware(['auth', 'platform.admin'])->prefix('platform')->name('platfor
     Route::post('clubs/{club}/admins', [ClubController::class, 'storeAdmin'])->middleware('throttle:invitations')->name('clubs.admins.store');
 });
 
-// Página pública do time: registrada por último, com restrição de slug, para não capturar as outras rotas
-Route::get('/{club}', ClubPageController::class)
-    ->where('club', '[a-z0-9]+(?:-[a-z0-9]+)*')
-    ->name('club.show');
+// Página pública do time: registrada por último, com restrição de slug, para não capturar as outras rotas.
+// Sem sessão nem cookies: a página não tem formulários e assim cabe em até 5 consultas (seção 8.7)
+Route::withoutMiddleware([StartSession::class, ShareErrorsFromSession::class, ValidateCsrfToken::class, AddQueuedCookiesToResponse::class, EncryptCookies::class])
+    ->where(['club' => '[a-z0-9]+(?:-[a-z0-9]+)*', 'competition' => '[a-z0-9]+(?:-[a-z0-9]+)*'])
+    ->group(function () {
+        Route::get('/{club}', ClubPageController::class)->name('club.show');
+        Route::get('/{club}/{competition}', ClubPageController::class)->name('club.competition');
+    });

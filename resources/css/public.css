@@ -32,7 +32,12 @@ body { background: var(--page); color: var(--text); font-family: 'Public Sans', 
 .team-hero .colors { display: inline-flex; gap: 4px; margin-top: 6px; }
 .team-hero .colors span { width: 12px; height: 12px; border-radius: 50%; border: 2px solid rgba(255,255,255,.6); }
 .share-btn { position: absolute; right: 16px; top: 20px; z-index: 2; color: #fff; background: rgba(255,255,255,.14);
-  border: 0; border-radius: 999px; padding: 6px 12px; font-size: .85rem; }
+  border: 0; border-radius: 999px; padding: 6px 12px; font-size: .85rem; text-decoration: none; }
+.share-btn:hover, .share-btn:focus { color: #fff; background: rgba(255,255,255,.24); }
+.team-hero .brand { padding-right: 120px; } /* espaço para o botão Compartilhar no celular */
+.min-w-0 { min-width: 0; }
+html { scroll-behavior: smooth; }
+#resumo, #jogos, #artilharia, #aniversarios { scroll-margin-top: 64px; }
 
 /* Seletor de campeonato */
 .comp-picker { margin-top: 18px; position: relative; z-index: 1; }
@@ -42,6 +47,8 @@ body { background: var(--page); color: var(--text); font-family: 'Public Sans', 
   color: #fff; border: 1px solid rgba(255,255,255,.25); border-radius: 12px; padding: 12px 40px 12px 14px; font-weight: 600; font-size: 1rem;
 }
 .comp-picker select option { color: #111; }
+.comp-picker .label { font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; opacity: .7; display: block; margin-bottom: 4px; }
+.comp-single { font-weight: 600; font-size: 1rem; }
 
 /* Conteúdo sobrepõe o cabeçalho */
 .page { max-width: 1080px; margin: -56px auto 0; padding: 0 12px 40px; position: relative; z-index: 2; }
@@ -119,7 +126,10 @@ body { background: var(--page); color: var(--text); font-family: 'Public Sans', 
   .team-hero .wrap { max-width: 1080px; margin: 0 auto; padding: 0 12px; position: relative; display: flex; justify-content: space-between; align-items: flex-end; }
   .team-hero h1 { font-size: 2.2rem; }
   .comp-picker { width: 340px; margin-top: 0; }
-  .share-btn { position: static; margin-bottom: 8px; }
+  .share-btn { position: static; margin-bottom: 8px; display: inline-block; }
+  .team-hero .brand { padding-right: 0; }
+  .hero-actions { text-align: right; }
+  .hero-actions .comp-picker { text-align: left; }
   .page { margin-top: -70px; }
   .layout-2 { display: grid; grid-template-columns: 1.6fr 1fr; gap: 16px; align-items: start; }
   .tabs-sticky { display: none; }
@@ -136,6 +146,7 @@ body { background: var(--page); color: var(--text); font-family: 'Public Sans', 
 .search i { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); font-size: 1.3rem; color: #9ca3af; }
 .team-card { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 14px; background: #fff; text-decoration: none; color: inherit; box-shadow: 0 1px 6px rgba(0,0,0,.05); }
 .team-card:hover { box-shadow: 0 4px 14px rgba(0,0,0,.1); }
+.team-card[hidden] { display: none; }
 .team-card b { display: block; }
 .team-card small { color: #6b7280; }
 .grid-teams { display: grid; gap: 10px; grid-template-columns: 1fr; }

@@ -38,11 +38,12 @@ class ClubStatsService
         );
     }
 
-    // Chamado ao salvar ou excluir partida e ao salvar gols
+    // Chamado ao salvar ou excluir partida, ao salvar gols, ao trocar apelido de atleta e ao editar adversário
     public static function forget(int $clubId, int $competitionId): void
     {
         Cache::forget(self::cacheKey($clubId, $competitionId));
         Cache::forget(ScorerRankingService::cacheKey($clubId, $competitionId));
+        Cache::forget(PublicPageService::cacheKey($clubId, $competitionId));
     }
 
     public static function cacheKey(int $clubId, int $competitionId): string

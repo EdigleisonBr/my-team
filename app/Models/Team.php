@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\ClubStatsService;
 use App\Services\TeamNameNormalizer;
 use Database\Factories\TeamFactory;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -25,6 +26,19 @@ class Team extends Model
         'secondary_color',
         'tertiary_color',
     ];
+
+    // A página pública guarda nome, referência, escudo e cores dos adversários em cache:
+    // editar um adversário limpa o cache dos campeonatos em que ele jogou
+    protected static function booted(): void
+    {
+        static::updated(function (self $team) {
+            FootballMatch::withoutGlobalScopes()
+                ->where('opponent_team_id', $team->id)
+                ->distinct()
+                ->get(['club_id', 'competition_id'])
+                ->each(fn (FootballMatch $match) => ClubStatsService::forget($match->club_id, $match->competition_id));
+        });
+    }
 
     // Nome e referência mantêm as colunas normalizadas em dia (RN-T03)
     protected function name(): Attribute

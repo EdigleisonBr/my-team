@@ -9,6 +9,8 @@ export default defineConfig({
                 'resources/css/public.css',
                 'resources/css/admin.css',
                 'resources/js/admin/app.js',
+                'resources/js/public/club.js',
+                'resources/js/public/home.js',
                 'resources/js/admin/club-form.js',
                 'resources/js/admin/athletes.js',
                 'resources/js/admin/competitions.js',
