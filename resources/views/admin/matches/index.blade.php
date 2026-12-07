@@ -9,11 +9,6 @@
 
 @php
     $tabs = ['all' => 'Todas', 'played' => 'Realizadas', 'scheduled' => 'Agendadas', 'cancelled' => 'Canceladas'];
-    $statusBadges = [
-        'scheduled' => 'bg-label-info',
-        'walkover' => 'bg-label-warning',
-        'cancelled' => 'bg-label-secondary',
-    ];
 @endphp
 
 @section('content')
@@ -50,7 +45,8 @@
                     @foreach ($tabs as $key => $label)
                         <li class="nav-item">
                             <a class="nav-link {{ $tab === $key ? 'active' : '' }}" @if ($tab === $key) aria-current="page" @endif
-                                href="{{ route('admin.matches.index', ['competition' => $competition->id, 'status' => $key]) }}">{{ $label }}</a>
+                                href="{{ route('admin.matches.index', ['competition' => $competition->id, 'status' => $key]) }}">{{ $label }}
+                                <span class="badge rounded-pill {{ $tab === $key ? 'bg-white text-primary' : 'bg-label-secondary' }} ms-1">{{ $tabCounts[$key] }}</span></a>
                         </li>
                     @endforeach
                 </ul>
@@ -62,64 +58,7 @@
 
             <div class="border-top">
                 @forelse ($matches as $match)
-                    @php
-                        $pending = $match->pendingGoals();
-                        $canHaveGoals = $match->countsInStats();
-                    @endphp
-                    <div class="match-row" data-match-row data-search="{{ $match->opponent->name }} {{ $match->opponent->reference }}">
-                        <div class="strip {{ $match->stripClass() }}" aria-hidden="true"></div>
-                        <div class="info d-flex align-items-center gap-3">
-                            <x-shield :team="$match->opponent" :size="36" :lazy="true" />
-                            <div class="min-w-0">
-                                <div class="small text-muted">
-                                    {{ $match->played_on->translatedFormat('D, d/m/Y') }}
-                                    @if ($match->kickoff_at) · {{ substr($match->kickoff_at, 0, 5) }} @endif
-                                    · @if ($match->venue === \App\Enums\Venue::Home)<i class="bx bx-home"></i> @endif{{ $match->venue->label() }}
-                                </div>
-                                <div class="fw-semibold text-break">
-                                    {{ $match->title($team) }}
-                                    @isset($statusBadges[$match->status->value])
-                                        <span class="badge {{ $statusBadges[$match->status->value] }}">{{ $match->status->label() }}</span>
-                                    @endisset
-                                    @if ($pending > 0)
-                                        <span class="badge bg-warning">falta{{ $pending > 1 ? 'm' : '' }} {{ $pending }} {{ $pending > 1 ? 'gols' : 'gol' }}</span>
-                                    @endif
-                                </div>
-                                @if ($match->opponent->reference)
-                                    <div class="small text-muted text-break">{{ $match->opponent->reference }}</div>
-                                @endif
-                            </div>
-                            @if ($match->scoreText())
-                                <span class="score-inline ms-auto">{{ $match->scoreText() }}</span>
-                            @endif
-                        </div>
-                        <div class="acts">
-                            @if ($canHaveGoals)
-                                <button type="button" class="btn btn-icon btn-sm btn-label-info" title="Texto para o Instagram" aria-label="Texto para o Instagram"
-                                    data-instagram-url="{{ route('admin.matches.instagram', $match) }}">
-                                    <i class="bx bxl-instagram"></i>
-                                </button>
-                            @endif
-                            @if ($canHaveGoals && $goalsRoute)
-                                <a class="btn btn-icon btn-sm btn-label-primary" href="{{ route($goalsRoute, $match) }}" title="Gols" aria-label="Gols da partida">
-                                    <i class="bx bx-football"></i>
-                                </a>
-                            @endif
-                            <div class="dropdown">
-                                <button type="button" class="btn btn-icon btn-sm btn-text-secondary" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Ações da partida">
-                                    <i class="bx bx-dots-vertical-rounded"></i>
-                                </button>
-                                <div class="dropdown-menu dropdown-menu-end">
-                                    <a class="dropdown-item" href="{{ route('admin.matches.edit', $match) }}"><i class="bx bx-edit-alt me-1"></i>Editar</a>
-                                    <button type="button" class="dropdown-item text-danger" data-match-delete
-                                        data-url="{{ route('admin.matches.destroy', $match) }}"
-                                        data-description="{{ $match->title($team) }} · {{ $match->played_on->format('d/m/Y') }}">
-                                        <i class="bx bx-trash me-1"></i>Excluir
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                    @include('admin.matches.partials.row', ['match' => $match])
                 @empty
                     <p class="text-center text-muted p-4 mb-0">Nenhuma partida {{ $tab === 'all' ? 'neste campeonato' : 'nesta aba' }}.</p>
                 @endforelse

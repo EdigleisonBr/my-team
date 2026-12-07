@@ -4,6 +4,7 @@ namespace Tests\Feature\Admin;
 
 use App\Enums\GoalType;
 use App\Enums\MatchStatus;
+use App\Enums\Venue;
 use App\Models\Athlete;
 use App\Models\Club;
 use App\Models\Competition;
@@ -50,7 +51,8 @@ class DashboardTest extends TestCase
         $this->get(route('admin.dashboard'))
             ->assertOk()
             ->assertSee('Olá, Edigleison')
-            ->assertSee('Nonô FC × Mega Star')
+            ->assertSee('Vitória: Nonô FC 2, Mega Star 0')
+            ->assertSee('Bebel (2)')
             ->assertSee('100,0%')
             ->assertSee('1º')
             ->assertSee('Bebel')
@@ -82,6 +84,21 @@ class DashboardTest extends TestCase
             ->assertSee('Aniversariantes de dezembro')
             ->assertSee('10/12 · Tizil', false)
             ->assertSee('hoje');
+    }
+
+    // Pendências e próximo jogo seguem a regra do admin: o time primeiro, placar do ponto de vista do time
+    public function test_pending_and_next_match_show_own_team_first(): void
+    {
+        $this->match(['status' => MatchStatus::Played, 'goals_for' => 0, 'goals_against' => 2, 'venue' => Venue::Away,
+            'played_on' => '2026-12-06', 'opponent_team_id' => Team::factory()->create(['name' => 'Furacão'])->id]);
+        $this->match(['status' => MatchStatus::Scheduled, 'goals_for' => null, 'goals_against' => null, 'venue' => Venue::Away,
+            'played_on' => '2026-12-13', 'opponent_team_id' => Team::factory()->create(['name' => 'Juventude'])->id]);
+
+        $this->get(route('admin.dashboard'))
+            ->assertSee('Nonô FC × Furacão')
+            ->assertSee('06/12 · 0 × 2', false)
+            ->assertSee('Nonô FC × Juventude')
+            ->assertDontSee('Furacão × Nonô FC');
     }
 
     public function test_dashboard_without_competitions_asks_to_create_one(): void

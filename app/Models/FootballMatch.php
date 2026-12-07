@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\GoalType;
 use App\Enums\MatchStatus;
 use App\Enums\Venue;
 use App\Models\Concerns\BelongsToClub;
@@ -83,6 +84,16 @@ class FootballMatch extends Model
         };
     }
 
+    public function resultLabel(): ?string
+    {
+        return match ($this->result()) {
+            'win' => 'Vitória',
+            'draw' => 'Empate',
+            'loss' => 'Derrota',
+            default => null,
+        };
+    }
+
     // Cor da faixa lateral: resultado ou situação
     public function stripClass(): string
     {
@@ -109,6 +120,12 @@ class FootballMatch extends Model
             : "{$this->goals_against} × {$this->goals_for}";
     }
 
+    // Placar com o time primeiro (listas do admin)
+    public function ownScoreText(): ?string
+    {
+        return $this->countsInStats() ? "{$this->goals_for} × {$this->goals_against}" : null;
+    }
+
     // Gols já lançados na tela de gols (marcados e sofridos)
     public function assignedGoals(): array
     {
@@ -128,6 +145,25 @@ class FootballMatch extends Model
         $assigned = $this->assignedGoals();
 
         return max(0, $this->goals_for - $assigned['for']) + max(0, $this->goals_against - $assigned['against']);
+    }
+
+    // Autores dos gols para as listas do admin: "Bebel (2) · Tizil · Gol contra"
+    // (atletas por quantidade e apelido; convidado e gol contra no fim). Use com goals.athlete carregado.
+    public function scorersSummary(): string
+    {
+        $order = [GoalType::Athlete->value => 0, GoalType::Guest->value => 1, GoalType::OwnGoal->value => 2];
+
+        return $this->goals
+            ->groupBy(fn (MatchGoal $goal) => $goal->type === GoalType::Athlete ? 'a'.$goal->athlete_id : $goal->type->value)
+            ->map(fn ($group) => [
+                'type' => $group->first()->type->value,
+                'label' => $group->first()->type === GoalType::Athlete ? (string) $group->first()->athlete?->nickname : $group->first()->type->label(),
+                'quantity' => (int) $group->sum('quantity'),
+            ])
+            ->sort(fn (array $a, array $b) => [$order[$a['type']], -$a['quantity'], mb_strtolower($a['label'])]
+                <=> [$order[$b['type']], -$b['quantity'], mb_strtolower($b['label'])])
+            ->map(fn (array $scorer) => $scorer['label'].($scorer['quantity'] > 1 ? " ({$scorer['quantity']})" : ''))
+            ->join(' · ');
     }
 
     public function competition(): BelongsTo

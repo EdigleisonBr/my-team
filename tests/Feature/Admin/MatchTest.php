@@ -78,16 +78,34 @@ class MatchTest extends TestCase
 
         $this->get(route('admin.matches.index', ['competition' => $this->competition->id]))
             ->assertOk()
-            ->assertSee('Nonô FC × Mega Star')
-            ->assertSee('3 × 1')
+            ->assertSee('Vitória: Nonô FC 3, Mega Star 1')
             ->assertDontSee('Borracharia');
     }
 
-    public function test_away_match_shows_home_team_first(): void
+    // No admin o time fica sempre à esquerda; a casinha marca o mandante
+    public function test_away_match_keeps_own_team_on_the_left_and_marks_the_home_team(): void
     {
         $this->match(['venue' => Venue::Away, 'goals_for' => 2, 'goals_against' => 0]);
 
-        $this->get(route('admin.matches.index'))->assertSee('Mega Star × Nonô FC')->assertSee('0 × 2');
+        $this->get(route('admin.matches.index'))
+            ->assertSee('Vitória: Nonô FC 2, Mega Star 0')
+            ->assertSeeInOrder(['Nonô FC', 'Mega Star', '(mandante)'], false);
+    }
+
+    public function test_list_shows_scorers_and_tab_counts(): void
+    {
+        $match = $this->match(['status' => MatchStatus::Played, 'goals_for' => 3, 'goals_against' => 0]);
+        $bebel = Athlete::factory()->create(['club_id' => $this->club->id, 'nickname' => 'Bebel']);
+        $match->goals()->create(['type' => GoalType::Athlete, 'athlete_id' => $bebel->id, 'quantity' => 2]);
+        $match->goals()->create(['type' => GoalType::OwnGoal, 'quantity' => 1]);
+        $this->match(['status' => MatchStatus::Walkover, 'goals_for' => 3, 'goals_against' => 0]);
+        $this->match(['status' => MatchStatus::Scheduled, 'goals_for' => null, 'goals_against' => null]);
+
+        $counts = $this->get(route('admin.matches.index'))
+            ->assertSee('Bebel (2) · Gol contra')
+            ->viewData('tabCounts');
+
+        $this->assertSame(['all' => 3, 'played' => 2, 'scheduled' => 1, 'cancelled' => 0], $counts);
     }
 
     public function test_played_tab_includes_walkover(): void

@@ -39,7 +39,7 @@ class MatchController extends Controller
         $matches = $competition === null ? new Collection : FootballMatch::query()
             ->where('competition_id', $competition->id)
             ->when(self::TABS[$tab], fn ($query, $statuses) => $query->whereIn('status', $statuses))
-            ->with('opponent')
+            ->with(['opponent', 'goals.athlete:id,nickname'])
             ->withSum('goals', 'quantity')
             ->withSum('concededGoals', 'quantity')
             ->orderByDesc('played_on')
@@ -52,8 +52,25 @@ class MatchController extends Controller
             'competition' => $competition,
             'matches' => $matches,
             'tab' => $tab,
+            'tabCounts' => $this->tabCounts($competition),
             'goalsRoute' => Route::has('admin.matches.goals.edit') ? 'admin.matches.goals.edit' : null,
         ]);
+    }
+
+    // Quantidade de partidas de cada aba, em uma consulta
+    private function tabCounts(?Competition $competition): array
+    {
+        $byStatus = $competition === null ? collect() : FootballMatch::query()
+            ->where('competition_id', $competition->id)
+            ->selectRaw('status, COUNT(*) AS total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
+
+        return collect(self::TABS)
+            ->map(fn (array $statuses, string $tab) => $tab === 'all'
+                ? (int) $byStatus->sum()
+                : collect($statuses)->sum(fn (MatchStatus $status) => (int) ($byStatus[$status->value] ?? 0)))
+            ->all();
     }
 
     public function create(Request $request): View

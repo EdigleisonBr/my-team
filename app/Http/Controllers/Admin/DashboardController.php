@@ -48,7 +48,7 @@ class DashboardController extends Controller
         return FootballMatch::query()
             ->where('competition_id', $competition->id)
             ->whereIn('status', [MatchStatus::Played, MatchStatus::Walkover])
-            ->with('opponent')
+            ->with(['opponent', 'goals.athlete:id,nickname'])
             ->orderByDesc('played_on')
             ->orderByDesc('kickoff_at')
             ->orderByDesc('id')

@@ -7,10 +7,6 @@
     @vite('resources/js/admin/matches.js')
 @endpush
 
-@php
-    $statusBadges = ['walkover' => 'bg-label-warning'];
-@endphp
-
 @section('content')
     <div class="d-flex flex-wrap align-items-center gap-3 mb-4">
         <div class="flex-grow-1">
@@ -47,8 +43,8 @@
                     @forelse ($pending as $match)
                         <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
                             <div class="flex-grow-1 min-w-0">
-                                <b class="text-break">{{ $match->title($team) }}</b>
-                                <span class="text-muted">· {{ $match->played_on->format('d/m') }}@if ($match->scoreText()) · {{ $match->scoreText() }}@endif</span>
+                                <b class="text-break">@include('admin.matches.partials.matchup', ['match' => $match])</b>
+                                <span class="text-muted">· {{ $match->played_on->format('d/m') }}@if ($match->ownScoreText()) · {{ $match->ownScoreText() }}@endif</span>
                                 @if ($match->countsInStats())
                                     @php $missing = $match->pendingGoals(); @endphp
                                     <div class="small text-warning">Falta{{ $missing > 1 ? 'm' : '' }} atribuir {{ $missing }} {{ $missing > 1 ? 'gols' : 'gol' }} · {{ $match->competition->name }}</div>
@@ -81,7 +77,7 @@
                         <div class="d-flex align-items-center gap-3 my-3">
                             <x-shield :team="$next->opponent" :size="48" />
                             <div class="min-w-0">
-                                <h5 class="mb-0 text-break">{{ $next->title($team) }}</h5>
+                                <h5 class="mb-0 text-break">@include('admin.matches.partials.matchup', ['match' => $next])</h5>
                                 <small class="text-muted">
                                     {{ $next->played_on->translatedFormat('D, d/m') }}@if ($next->kickoff_at) às {{ substr($next->kickoff_at, 0, 5) }}@endif
                                     · {{ $next->venue->label() }}
@@ -130,21 +126,14 @@
                         <h5 class="mb-0">Últimas partidas</h5>
                         <a href="{{ route('admin.matches.index', ['competition' => $competition->id]) }}" class="small">Ver todas</a>
                     </div>
-                    @forelse ($lastMatches as $match)
-                        <div class="match-row">
-                            <div class="strip {{ $match->stripClass() }}" aria-hidden="true"></div>
-                            <div class="info">
-                                <div class="small text-muted">{{ $match->played_on->translatedFormat('D, d/m') }}</div>
-                                <b class="text-break">{{ $match->title($team) }}</b>
-                                @isset($statusBadges[$match->status->value])
-                                    <span class="badge {{ $statusBadges[$match->status->value] }}">{{ $match->status->label() }}</span>
-                                @endisset
-                            </div>
-                            <div class="acts"><span class="score-inline">{{ $match->scoreText() }}</span></div>
-                        </div>
-                    @empty
+                    <div class="border-top">
+                        @foreach ($lastMatches as $match)
+                            @include('admin.matches.partials.row', ['match' => $match, 'compact' => true])
+                        @endforeach
+                    </div>
+                    @if ($lastMatches->isEmpty())
                         <div class="card-body text-muted">Nenhuma partida realizada neste campeonato ainda.</div>
-                    @endforelse
+                    @endif
                 </div>
             </div>
 
