@@ -19,7 +19,7 @@ class InvitationNotification extends Notification
     {
         return (new MailMessage)
             ->subject("Convite para administrar o {$this->teamName} no Meu Time")
-            ->greeting("Olá, {$notifiable->name}!")
+            ->greeting(filled($notifiable->name ?? null) ? "Olá, {$notifiable->name}!" : 'Olá!')
             ->line("Você foi convidado para administrar o {$this->teamName} no Meu Time.")
             ->line('Clique no botão abaixo para criar a sua senha e começar.')
             ->action('Criar minha senha', $this->url)
