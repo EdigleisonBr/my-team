@@ -1,17 +1,38 @@
 <?php
 
+use App\Http\Controllers\Auth\InvitationController;
+use App\Http\Controllers\Platform\ClubController;
+use App\Http\Controllers\Public\ClubPageController;
 use App\Http\Controllers\Public\HomeController;
 use Illuminate\Support\Facades\Route;
 
 // Página inicial da plataforma (completa na etapa E9)
 Route::get('/', HomeController::class)->name('home');
 
-// Área do administrador do time (telas provisórias da etapa E0)
-Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
-    Route::view('/', 'admin.dashboard')->name('dashboard');
+// Convite: definir a senha pelo link assinado (RN-C02)
+Route::middleware(['guest', 'signed'])->group(function () {
+    Route::get('/invite/{user}', [InvitationController::class, 'show'])->name('invitation.show');
+    Route::post('/invite/{user}', [InvitationController::class, 'store'])->name('invitation.store');
 });
 
-// Área do administrador da plataforma (telas provisórias da etapa E0)
-Route::middleware(['auth', 'platform.admin'])->prefix('platform')->name('platform.')->group(function () {
-    Route::view('/', 'platform.dashboard')->name('dashboard');
+// Área do administrador do time
+Route::middleware(['auth', 'club.active', 'club.onboarded'])->prefix('admin')->name('admin.')->group(function () {
+    Route::view('/', 'admin.dashboard')->name('dashboard');
+    Route::view('/onboarding', 'admin.onboarding')->name('onboarding');
 });
+
+// Área do administrador da plataforma
+Route::middleware(['auth', 'platform.admin'])->prefix('platform')->name('platform.')->group(function () {
+    Route::redirect('/', '/platform/clubs')->name('dashboard');
+
+    Route::resource('clubs', ClubController::class)->except(['show', 'destroy']);
+    Route::put('clubs/{club}/suspend', [ClubController::class, 'suspend'])->name('clubs.suspend');
+    Route::put('clubs/{club}/reactivate', [ClubController::class, 'reactivate'])->name('clubs.reactivate');
+    Route::post('clubs/{club}/invite', [ClubController::class, 'invite'])->middleware('throttle:invitations')->name('clubs.invite');
+    Route::post('clubs/{club}/admins', [ClubController::class, 'storeAdmin'])->middleware('throttle:invitations')->name('clubs.admins.store');
+});
+
+// Página pública do time: registrada por último, com restrição de slug, para não capturar as outras rotas
+Route::get('/{club}', ClubPageController::class)
+    ->where('club', '[a-z0-9]+(?:-[a-z0-9]+)*')
+    ->name('club.show');

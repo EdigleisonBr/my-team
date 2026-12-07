@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Models\Club;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -80,23 +81,25 @@ class AuthenticationTest extends TestCase
             'email' => 'intruso@example.com',
             'password' => 'password',
             'password_confirmation' => 'password',
-        ])->assertNotFound();
+        ])->assertStatus(405); // o caminho cai na rota GET /{club}, que não aceita POST
+
+        $this->assertDatabaseMissing('users', ['email' => 'intruso@example.com']);
     }
 
     public function test_guest_is_redirected_to_login_from_admin_areas(): void
     {
         $this->get('/admin')->assertRedirect('/login');
-        $this->get('/platform')->assertRedirect('/login');
+        $this->get('/platform/clubs')->assertRedirect('/login');
     }
 
     public function test_team_admin_cannot_open_platform_area(): void
     {
-        $this->actingAs(User::factory()->create())->get('/platform')->assertForbidden();
+        $this->actingAs(User::factory()->create())->get('/platform/clubs')->assertForbidden();
     }
 
     public function test_admin_layout_uses_petroleum_theme(): void
     {
-        $this->actingAs(User::factory()->create())
+        $this->actingAs(User::factory()->forClub(Club::factory()->create())->create())
             ->get('/admin')
             ->assertOk()
             ->assertSee('assets/sneat/vendor/css/core.css', false)

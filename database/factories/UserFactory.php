@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\Club;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -23,6 +24,18 @@ class UserFactory extends Factory
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
         ];
+    }
+
+    // Administrador de um time cliente
+    public function forClub(Club $club): static
+    {
+        return $this->state(fn () => ['club_id' => $club->id]);
+    }
+
+    // Convidado que ainda não definiu a senha
+    public function invited(): static
+    {
+        return $this->state(fn () => ['password' => null, 'invited_at' => now()]);
     }
 
     // Administrador da plataforma (dono do produto)

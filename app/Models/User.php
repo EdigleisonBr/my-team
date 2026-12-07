@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -12,7 +13,7 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
-    // is_platform_admin fica fora do fillable de propósito: só o seeder o define
+    // club_id e is_platform_admin ficam fora do fillable: só a plataforma e o seeder os definem
     protected $fillable = [
         'name',
         'email',
@@ -32,6 +33,18 @@ class User extends Authenticatable
             'invited_at' => 'datetime',
             'last_login_at' => 'datetime',
         ];
+    }
+
+    // Time cliente que o usuário administra (no máximo um, PER-02)
+    public function club(): BelongsTo
+    {
+        return $this->belongsTo(Club::class);
+    }
+
+    // Convite pendente: o usuário ainda não definiu a senha
+    public function hasPendingInvitation(): bool
+    {
+        return $this->password === null;
     }
 
     // Iniciais para o avatar do menu do usuário (ex.: "Edigleison Silva" → "ES")

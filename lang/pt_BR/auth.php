@@ -15,6 +15,7 @@ return [
 
     'failed' => 'E-mail ou senha incorretos.',
     'password' => 'A senha informada está incorreta.',
+    'club_suspended' => 'O acesso deste time está suspenso. Entre em contato com o suporte.',
     'throttle' => 'Muitas tentativas de login. Tente novamente em :seconds segundos.',
 
 ];
