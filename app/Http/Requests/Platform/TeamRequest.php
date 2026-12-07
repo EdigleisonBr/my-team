@@ -4,13 +4,15 @@ namespace App\Http\Requests\Platform;
 
 use App\Http\Requests\Admin\OpponentRequest;
 
-// Edição de qualquer time do catálogo pela plataforma (RN-T05): nome, referência, escudo e cores, com a regra RN-T03
+// Cadastro e edição de qualquer time do catálogo pela plataforma (RN-T05): nome, referência, escudo e cores, com a regra RN-T03
 class TeamRequest extends OpponentRequest
 {
     // O acesso já é garantido pelo middleware platform.admin
     public function authorize(): bool
     {
-        return $this->user()->can('update', $this->route('team'));
+        $team = $this->route('team');
+
+        return $team ? $this->user()->can('update', $team) : (bool) $this->user()->is_platform_admin;
     }
 
     public function rules(): array

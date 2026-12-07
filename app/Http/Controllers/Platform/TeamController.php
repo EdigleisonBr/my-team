@@ -8,11 +8,12 @@ use App\Models\Team;
 use App\Services\ShieldUploader;
 use App\Services\TeamCatalogService;
 use App\Services\TeamMergeService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
-// Catálogo de times da plataforma (seção 6.4): busca, edição de qualquer time, exclusão (RN-T06) e mesclar (RN-T07)
+// Catálogo de times da plataforma (seção 6.4): busca, cadastro, edição de qualquer time, exclusão (RN-T06) e mesclar (RN-T07)
 class TeamController extends Controller
 {
     public function __construct(private TeamCatalogService $catalog, private TeamMergeService $merger) {}
@@ -31,6 +32,39 @@ class TeamController extends Controller
             ->withQueryString();
 
         return view('platform.teams.index', ['teams' => $teams, 'search' => $search]);
+    }
+
+    public function create(): View
+    {
+        return view('platform.teams.create', ['team' => new Team]);
+    }
+
+    // Time cadastrado pela plataforma entra no catálogo sem clube de origem ("Catálogo")
+    public function store(TeamRequest $request): RedirectResponse
+    {
+        $team = $this->catalog->create(null, $request->teamData(), $request->file('shield'));
+
+        return redirect()->route('platform.teams.index', ['q' => $team->name])
+            ->with('success', "{$team->name} cadastrado no catálogo.");
+    }
+
+    // GET /platform/teams/check?name=&reference= — regra RN-T03 em tempo real e times parecidos
+    public function check(Request $request): JsonResponse
+    {
+        $name = mb_substr(trim((string) $request->query('name')), 0, 80);
+        $reference = mb_substr(trim((string) $request->query('reference')), 0, 80);
+
+        if ($name === '') {
+            return response()->json(['reference_required' => false, 'problem' => null, 'similar' => []]);
+        }
+
+        return response()->json([
+            'reference_required' => $this->catalog->sameNameExists($name),
+            'problem' => $this->catalog->identityProblem($name, $reference),
+            'similar' => $this->catalog->similar($name)
+                ->map(fn (Team $team) => $team->toCatalogArray() + ['edit_url' => route('platform.teams.edit', $team)])
+                ->values(),
+        ]);
     }
 
     public function edit(Team $team): View

@@ -96,6 +96,59 @@ class TeamCatalogManagementTest extends TestCase
         File::delete($file);
     }
 
+    public function test_admin_creates_a_catalog_team_with_shield_and_colors(): void
+    {
+        $this->get(route('platform.teams.create'))->assertOk()->assertSee('Novo time');
+
+        $this->post(route('platform.teams.store'), [
+            'name' => '  Mega   Star ', 'reference' => 'Vila Nova',
+            'shield' => UploadedFile::fake()->image('escudo.png', 300, 300),
+            'primary_color' => '#b91c1c', 'secondary_color' => '#ffffff', 'tertiary_color' => '#111827', 'colors_changed' => 1,
+        ])->assertRedirect(route('platform.teams.index', ['q' => 'Mega Star']))
+            ->assertSessionHas('success', 'Mega Star cadastrado no catálogo.');
+
+        $team = Team::where('name', 'Mega Star')->firstOrFail();
+        $this->assertSame(['Vila Nova', '#b91c1c', null], [$team->reference, $team->primary_color, $team->created_by_club_id]);
+        $file = public_path(config('meutime.shield.directory').'/'.$team->shield_path);
+        $this->assertFileExists($file);
+        File::delete($file);
+    }
+
+    public function test_new_team_without_touching_colors_keeps_the_default_shield(): void
+    {
+        $this->post(route('platform.teams.store'), [
+            'name' => 'Juventude', 'primary_color' => '#0f766e', 'secondary_color' => '#ffffff', 'tertiary_color' => '#134e4a', 'colors_changed' => 0,
+        ]);
+
+        $team = Team::where('name', 'Juventude')->firstOrFail();
+        $this->assertSame([null, null], [$team->primary_color, $team->shield_path]);
+    }
+
+    public function test_new_team_follows_the_unique_name_and_reference_rule(): void
+    {
+        Team::factory()->create(['name' => 'Juventude', 'reference' => null]);
+
+        $this->from(route('platform.teams.create'))
+            ->post(route('platform.teams.store'), ['name' => 'Juventude'])
+            ->assertSessionHasErrors('reference');
+        $this->assertSame(1, Team::where('name', 'Juventude')->count());
+
+        $this->getJson(route('platform.teams.check', ['name' => 'juventude']))
+            ->assertOk()
+            ->assertJsonPath('reference_required', true)
+            ->assertJsonPath('similar.0.name', 'Juventude');
+    }
+
+    public function test_club_admin_cannot_create_in_the_platform_catalog(): void
+    {
+        $club = Club::factory()->create();
+        $this->actingAs(User::factory()->forClub($club)->create());
+
+        $this->get(route('platform.teams.create'))->assertForbidden();
+        $this->post(route('platform.teams.store'), ['name' => 'Intruso'])->assertForbidden();
+        $this->getJson(route('platform.teams.check', ['name' => 'Intruso']))->assertForbidden();
+    }
+
     public function test_edit_respects_the_unique_name_and_reference(): void
     {
         Team::factory()->create(['name' => 'Juventude', 'reference' => null]);

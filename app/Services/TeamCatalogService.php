@@ -111,15 +111,16 @@ class TeamCatalogService
             : null;
     }
 
-    // Cadastro rápido de adversário: entra no catálogo como criado pelo time
-    public function create(Club $club, array $data, ?UploadedFile $shield = null): Team
+    // Cadastro rápido de adversário (entra como criado pelo time) ou cadastro pela plataforma (sem clube, com cores)
+    public function create(?Club $club, array $data, ?UploadedFile $shield = null): Team
     {
         $path = $shield ? $this->shields->store($shield) : null;
 
         try {
             $team = new Team(['name' => $data['name'], 'reference' => $data['reference'] ?? null]);
+            $team->fill(array_intersect_key($data, array_flip(['primary_color', 'secondary_color', 'tertiary_color'])));
             $team->shield_path = $path;
-            $team->created_by_club_id = $club->id;
+            $team->created_by_club_id = $club?->id;
             $team->save();
         } catch (Throwable $exception) {
             $this->shields->delete($path);

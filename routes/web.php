@@ -84,8 +84,9 @@ Route::middleware(['auth', 'platform.admin'])->prefix('platform')->name('platfor
     Route::post('clubs/{club}/invite', [ClubController::class, 'invite'])->middleware('throttle:invitations')->name('clubs.invite');
     Route::post('clubs/{club}/admins', [ClubController::class, 'storeAdmin'])->middleware('throttle:invitations')->name('clubs.admins.store');
 
-    // Catálogo de times: editar qualquer time, excluir sem partidas e mesclar duplicados (RN-T05 a T07)
-    Route::resource('teams', TeamController::class)->only(['index', 'edit', 'update', 'destroy']);
+    // Catálogo de times: cadastrar e editar qualquer time, excluir sem partidas e mesclar duplicados (RN-T05 a T07)
+    Route::get('teams/check', [TeamController::class, 'check'])->name('teams.check');
+    Route::resource('teams', TeamController::class)->except('show');
     Route::get('teams/{team}/merge', [TeamController::class, 'merge'])->name('teams.merge');
     Route::post('teams/{team}/merge', [TeamController::class, 'mergeStore'])->name('teams.merge.store');
 });

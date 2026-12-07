@@ -96,10 +96,13 @@
     ]
   },
   "resources/js/platform/teams.js": {
-    "file": "assets/teams-BKi4JJzU.js",
+    "file": "assets/teams-Chf981EY.js",
     "name": "teams",
     "src": "resources/js/platform/teams.js",
-    "isEntry": true
+    "isEntry": true,
+    "imports": [
+      "_shield--3smKBEx.js"
+    ]
   },
   "resources/js/public/club.js": {
     "file": "assets/club-BNiLeF7h.js",

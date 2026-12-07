@@ -18,6 +18,7 @@
                 <span class="input-group-text"><i class="bx bx-search"></i></span>
                 <input type="search" name="q" value="{{ $search }}" class="form-control" placeholder="Buscar por nome ou referência" aria-label="Buscar por nome ou referência">
             </form>
+            <a href="{{ route('platform.teams.create') }}" class="btn btn-primary"><i class="bx bx-plus me-1"></i>Novo time</a>
         </div>
 
         <div class="table-responsive border-top">
