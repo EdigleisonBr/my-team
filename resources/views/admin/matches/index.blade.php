@@ -8,7 +8,13 @@
 @endpush
 
 @php
-    $tabs = ['all' => 'Todas', 'played' => 'Realizadas', 'scheduled' => 'Agendadas', 'cancelled' => 'Canceladas'];
+    // [rótulo, ícone usado no celular]
+    $tabs = [
+        'all' => ['Todas', 'bx-list-ul'],
+        'played' => ['Realizadas', 'bx-check-circle'],
+        'scheduled' => ['Agendadas', 'bx-calendar'],
+        'cancelled' => ['Canceladas', 'bx-x-circle'],
+    ];
 @endphp
 
 @section('content')
@@ -40,17 +46,24 @@
                 <a href="{{ route('admin.competitions.index') }}" class="btn btn-primary">Ir para Campeonatos</a>
             </div>
         @else
-            <div class="px-4 pb-3 d-flex flex-wrap gap-2 align-items-center">
-                <ul class="nav nav-pills">
-                    @foreach ($tabs as $key => $label)
+            <div class="px-3 px-sm-4 pb-3 d-flex flex-wrap gap-2 align-items-center">
+                {{-- No celular: ícone + quantidade; a aba selecionada também mostra o nome --}}
+                <ul class="nav nav-pills match-tabs">
+                    @foreach ($tabs as $key => [$label, $icon])
                         <li class="nav-item">
                             <a class="nav-link {{ $tab === $key ? 'active' : '' }}" @if ($tab === $key) aria-current="page" @endif
-                                href="{{ route('admin.matches.index', ['competition' => $competition->id, 'status' => $key]) }}">{{ $label }}
-                                <span class="badge rounded-pill {{ $tab === $key ? 'bg-white text-primary' : 'bg-label-secondary' }} ms-1">{{ $tabCounts[$key] }}</span></a>
+                                title="{{ $label }}" aria-label="{{ $label }} ({{ $tabCounts[$key] }})"
+                                href="{{ route('admin.matches.index', ['competition' => $competition->id, 'status' => $key]) }}">
+                                @if ($tab !== $key)
+                                    <i class="bx {{ $icon }} d-sm-none" aria-hidden="true"></i>
+                                @endif
+                                <span @class(['d-none d-sm-inline' => $tab !== $key]) aria-hidden="true">{{ $label }}</span>
+                                <span class="badge rounded-pill {{ $tab === $key ? 'bg-white text-primary' : 'bg-label-secondary' }}" aria-hidden="true">{{ $tabCounts[$key] }}</span>
+                            </a>
                         </li>
                     @endforeach
                 </ul>
-                <div class="input-group input-group-merge ms-auto" style="max-width: 260px">
+                <div class="input-group input-group-merge ms-auto match-search">
                     <span class="input-group-text"><i class="bx bx-search"></i></span>
                     <input type="search" class="form-control" placeholder="Buscar adversário" aria-label="Buscar adversário" data-match-search>
                 </div>

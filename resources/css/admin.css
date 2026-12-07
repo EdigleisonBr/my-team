@@ -104,3 +104,15 @@
 
 /* O atributo hidden sempre vence classes de display do Bootstrap (d-flex, d-block...) */
 [hidden] { display: none !important; }
+
+/* Abas da tela Partidas: no celular viram ícone + quantidade, todas na mesma linha */
+.match-tabs .nav-link { display: inline-flex; align-items: center; gap: 6px; }
+.match-search { max-width: 260px; }
+@media (max-width: 575.98px) {
+  .match-tabs { width: 100%; flex-wrap: nowrap; gap: 2px; }
+  .match-tabs .nav-item { flex: 1 1 auto; min-width: 0; }
+  .match-tabs .nav-link { width: 100%; justify-content: center; padding: .5rem .3rem; gap: 3px; white-space: nowrap; }
+  .match-tabs .nav-link .badge { padding: .25em .45em; }
+  .match-tabs .nav-link .bx { font-size: 1.2rem; }
+  .match-search { max-width: none; width: 100%; }
+}
