@@ -38,7 +38,7 @@
 .typeahead { position: relative; }
 .typeahead .results { position: absolute; left: 0; right: 0; top: 100%; z-index: 20; background: #fff; border: 1px solid #d9dee3; border-radius: .375rem; box-shadow: 0 .25rem 1rem rgba(161,172,184,.45); margin-top: 4px; max-height: 320px; overflow: auto; }
 .typeahead .results a { display: flex; align-items: center; gap: .6rem; padding: .55rem .8rem; color: #566a7f; }
-.typeahead .results a:hover { background: #f5f5f9; }
+.typeahead .results a:hover, .typeahead .results a.active { background: #f5f5f9; }
 .picked { display: flex; align-items: center; gap: .6rem; border: 1px solid #d9dee3; border-radius: .375rem; padding: .45rem .8rem; }
 .similar { border: 1px dashed #ffab00; background: #fff8e8; border-radius: .5rem; padding: .75rem; }
 

@@ -9,7 +9,7 @@
             <h4 class="mb-0">Olá, {{ auth()->user()->name }} 👋</h4>
             <small class="text-muted">Hoje é {{ now()->translatedFormat('l, d \d\e F \d\e Y') }}</small>
         </div>
-        <button type="button" class="btn btn-primary" disabled><i class="bx bx-plus me-1"></i>Nova partida</button>
+        <a href="{{ route('admin.matches.create') }}" class="btn btn-primary"><i class="bx bx-plus me-1"></i>Nova partida</a>
     </div>
 
     @include('partials.theme-preview')

@@ -41,6 +41,78 @@ class FootballMatch extends Model
         ];
     }
 
+    // RN-K05: campeonato da partida lançada ou alterada por último
+    public static function lastUsedCompetitionId(): ?int
+    {
+        return static::query()->latest('updated_at')->latest('id')->value('competition_id');
+    }
+
+    public function countsInStats(): bool
+    {
+        return $this->status->countsInStats();
+    }
+
+    // RN-P07: vitória, empate ou derrota (só para Realizada e W.O.)
+    public function result(): ?string
+    {
+        if (! $this->countsInStats()) {
+            return null;
+        }
+
+        return match ($this->goals_for <=> $this->goals_against) {
+            1 => 'win',
+            0 => 'draw',
+            -1 => 'loss',
+        };
+    }
+
+    // Cor da faixa lateral: resultado ou situação
+    public function stripClass(): string
+    {
+        return $this->result() ?? $this->status->value;
+    }
+
+    // Confronto com o mandante primeiro
+    public function title(Team $own): string
+    {
+        return $this->venue === Venue::Home
+            ? "{$own->name} × {$this->opponent->name}"
+            : "{$this->opponent->name} × {$own->name}";
+    }
+
+    // Placar com o mandante primeiro
+    public function scoreText(): ?string
+    {
+        if (! $this->countsInStats()) {
+            return null;
+        }
+
+        return $this->venue === Venue::Home
+            ? "{$this->goals_for} × {$this->goals_against}"
+            : "{$this->goals_against} × {$this->goals_for}";
+    }
+
+    // Gols já lançados na tela de gols (marcados e sofridos)
+    public function assignedGoals(): array
+    {
+        return [
+            'for' => (int) ($this->goals_sum_quantity ?? $this->goals()->sum('quantity')),
+            'against' => (int) ($this->conceded_goals_sum_quantity ?? $this->concededGoals()->sum('quantity')),
+        ];
+    }
+
+    // RN-G04: gols do placar ainda sem dono (só em partida Realizada)
+    public function pendingGoals(): int
+    {
+        if ($this->status !== MatchStatus::Played) {
+            return 0;
+        }
+
+        $assigned = $this->assignedGoals();
+
+        return max(0, $this->goals_for - $assigned['for']) + max(0, $this->goals_against - $assigned['against']);
+    }
+
     public function competition(): BelongsTo
     {
         return $this->belongsTo(Competition::class);

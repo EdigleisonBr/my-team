@@ -13,6 +13,8 @@ export default defineConfig({
                 'resources/js/admin/athletes.js',
                 'resources/js/admin/competitions.js',
                 'resources/js/admin/opponents.js',
+                'resources/js/admin/matches.js',
+                'resources/js/admin/match-form.js',
             ],
             refresh: true,
         }),

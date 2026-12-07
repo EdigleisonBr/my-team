@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AthleteController;
 use App\Http\Controllers\Admin\ClubSettingsController;
 use App\Http\Controllers\Admin\CompetitionController;
+use App\Http\Controllers\Admin\MatchController;
 use App\Http\Controllers\Admin\OnboardingController;
 use App\Http\Controllers\Admin\OpponentController;
 use App\Http\Controllers\Admin\TeamCatalogController;
@@ -42,6 +43,9 @@ Route::middleware(['auth', 'club.active', 'club.onboarded'])->prefix('admin')->n
     // Campeonatos: criar e renomear acontecem em modal na própria lista
     Route::resource('competitions', CompetitionController::class)->only(['index', 'store', 'update', 'destroy']);
     Route::put('competitions/{competition}/status', [CompetitionController::class, 'toggleStatus'])->name('competitions.status');
+
+    // Partidas
+    Route::resource('matches', MatchController::class)->except('show');
 
     // Adversários e catálogo compartilhado (RN-T03 a T06)
     Route::get('opponents', [OpponentController::class, 'index'])->name('opponents.index');
