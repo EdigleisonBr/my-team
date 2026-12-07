@@ -27,6 +27,8 @@ body { background: var(--page); color: var(--text); font-family: 'Public Sans', 
 }
 .team-hero .brand { display: flex; align-items: center; gap: 14px; position: relative; z-index: 1; }
 .team-hero .brand .shield { filter: drop-shadow(0 4px 10px rgba(0,0,0,.35)); }
+/* Escudo enviado como imagem: cantos arredondados com fundo branco (o gerado já tem formato de escudo) */
+.team-hero .brand img.shield { border-radius: 16px; background: #fff; padding: 4px; }
 .team-hero h1 { color: #fff; font-size: 1.6rem; font-weight: 800; margin: 0; line-height: 1.1; }
 .team-hero .city { opacity: .75; font-size: .85rem; }
 .team-hero .colors { display: inline-flex; gap: 4px; margin-top: 6px; }
