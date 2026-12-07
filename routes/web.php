@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AthleteController;
 use App\Http\Controllers\Admin\ClubSettingsController;
 use App\Http\Controllers\Admin\CompetitionController;
+use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\MatchController;
 use App\Http\Controllers\Admin\MatchGoalController;
 use App\Http\Controllers\Admin\OnboardingController;
@@ -25,7 +26,7 @@ Route::middleware(['guest', 'signed'])->group(function () {
 
 // Área do administrador do time
 Route::middleware(['auth', 'club.active', 'club.onboarded'])->prefix('admin')->name('admin.')->group(function () {
-    Route::view('/', 'admin.dashboard')->name('dashboard');
+    Route::get('/', DashboardController::class)->name('dashboard');
 
     // Primeiro acesso (RN-C03)
     Route::get('/onboarding', [OnboardingController::class, 'show'])->name('onboarding');

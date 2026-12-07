@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\MatchStatus;
 use App\Enums\Venue;
 use App\Models\Concerns\BelongsToClub;
+use App\Services\ClubStatsService;
 use Database\Factories\FootballMatchFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -18,6 +19,22 @@ class FootballMatch extends Model
     use BelongsToClub, HasFactory;
 
     protected $table = 'matches';
+
+    // Salvar ou excluir partida (e salvar gols, que toca a partida) limpa o cache das estatísticas
+    protected static function booted(): void
+    {
+        $forget = function (self $match) {
+            ClubStatsService::forget($match->club_id, $match->competition_id);
+
+            // Partida que trocou de campeonato também muda o campeonato anterior
+            if ($match->wasChanged('competition_id') && $match->getOriginal('competition_id')) {
+                ClubStatsService::forget($match->club_id, $match->getOriginal('competition_id'));
+            }
+        };
+
+        static::saved($forget);
+        static::deleted($forget);
+    }
 
     protected $fillable = [
         'competition_id',

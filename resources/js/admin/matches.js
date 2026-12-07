@@ -26,11 +26,13 @@ if (search && rows.length) {
 
 // Exclusão sempre por DELETE, depois da confirmação no modal (RN-P06)
 const modalElement = document.getElementById('match-delete-modal');
-const modal = bootstrap.Modal.getOrCreateInstance(modalElement);
-document.querySelectorAll('[data-match-delete]').forEach((button) => {
-  button.addEventListener('click', () => {
-    modalElement.querySelector('[data-delete-form]').action = button.dataset.url;
-    modalElement.querySelector('[data-delete-description]').textContent = button.dataset.description;
-    modal.show();
+if (modalElement) {
+  const modal = bootstrap.Modal.getOrCreateInstance(modalElement);
+  document.querySelectorAll('[data-match-delete]').forEach((button) => {
+    button.addEventListener('click', () => {
+      modalElement.querySelector('[data-delete-form]').action = button.dataset.url;
+      modalElement.querySelector('[data-delete-description]').textContent = button.dataset.description;
+      modal.show();
+    });
   });
-});
+}
