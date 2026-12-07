@@ -10,7 +10,8 @@
             <div class="toast-body">{{ session('success') ?? session('status') }}</div>
         </div>
     @endif
-    @if (session('error') || $errors->any())
+    {{-- Telas com erro ao lado do campo (seção "inline-errors") dispensam o aviso genérico de validação --}}
+    @if (session('error') || ($errors->any() && ! View::hasSection('inline-errors')))
         <div class="bs-toast toast fade bg-danger" role="alert" aria-live="assertive" data-autoshow>
             <div class="toast-header">
                 <i class="bx bx-error-circle me-2"></i>

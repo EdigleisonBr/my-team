@@ -4,7 +4,7 @@
     $publicUrl = route('club.show', $club);
     $display = fn (string $url) => preg_replace('#^https?://#', '', $url);
     $whatsapp = 'https://wa.me/?text='.rawurlencode("Acompanhe os jogos do {$team->name}: {$publicUrl}");
-    $athletesUrl = Route::has('admin.athletes.index') ? route('admin.athletes.index') : route('admin.dashboard');
+    $athletesUrl = route('admin.athletes.index', ['new' => 1]); // já abre o painel de novo atleta
 @endphp
 <html lang="pt-BR" class="light-style" dir="ltr" data-theme="theme-default" data-assets-path="{{ asset('assets/sneat') }}/">
 

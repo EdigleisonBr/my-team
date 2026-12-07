@@ -1,4 +1,5 @@
 // Formulário de dados do time: prévia do escudo e das cores, checagem do endereço e passo a passo
+import { attachPhoneMask } from './phone-mask';
 
 const SUFFIXES = ['FC', 'EC', 'AC', 'DC', 'SC', 'EF', 'FF'];
 const STOPWORDS = ['e', 'de', 'da', 'do', 'das', 'dos'];
@@ -142,23 +143,6 @@ function setupSlug(form) {
   });
 }
 
-// Celular: aplica a máscara (16) 99999-9999 enquanto digita
-function setupPhone(form) {
-  const input = form.querySelector('[data-phone]');
-  if (!input) return;
-  input.addEventListener('input', () => {
-    const digits = input.value.replace(/\D/g, '').slice(0, 11);
-    if (digits.length <= 2) {
-      input.value = digits ? `(${digits}` : '';
-    } else if (digits.length <= 6) {
-      input.value = `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
-    } else {
-      const split = digits.length === 11 ? 7 : 6;
-      input.value = `(${digits.slice(0, 2)}) ${digits.slice(2, split)}-${digits.slice(split)}`;
-    }
-  });
-}
-
 // Passo a passo: um formulário só, dividido em passos; o envio acontece no último
 function setupWizard(form) {
   if (!form.hasAttribute('data-wizard')) return;
@@ -211,6 +195,6 @@ function setupWizard(form) {
 document.querySelectorAll('[data-club-form]').forEach((form) => {
   setupPreview(form);
   setupSlug(form);
-  setupPhone(form);
+  attachPhoneMask(form.querySelector('[data-phone]'));
   setupWizard(form);
 });

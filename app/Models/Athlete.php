@@ -39,6 +39,43 @@ class Athlete extends Model
         $query->where('is_active', true);
     }
 
+    // RN-A03: apelido já usado por outro atleta ativo do time (sem diferenciar maiúsculas)
+    public static function nicknameTaken(string $nickname, ?int $ignoreId = null): bool
+    {
+        return static::query()
+            ->active()
+            ->whereRaw('LOWER(nickname) = ?', [mb_strtolower(trim($nickname))])
+            ->when($ignoreId, fn (Builder $query) => $query->whereKeyNot($ignoreId))
+            ->exists();
+    }
+
+    // RN-A06: com gols marcados ou sofridos lançados, o atleta só pode ser inativado
+    public function hasGoalRecords(): bool
+    {
+        return $this->goals()->exists() || $this->concededGoals()->exists();
+    }
+
+    // Duas primeiras letras do apelido para o avatar da lista
+    public function initials(): string
+    {
+        return mb_strtoupper(mb_substr($this->nickname, 0, 2));
+    }
+
+    // Valores para preencher o formulário de edição no painel lateral
+    public function formData(): array
+    {
+        return [
+            'id' => $this->id,
+            'nickname' => $this->nickname,
+            'full_name' => $this->full_name,
+            'birth_date' => $this->birth_date?->format('Y-m-d'),
+            'phone' => $this->phone,
+            'instagram' => $this->instagram,
+            'is_goalkeeper' => $this->is_goalkeeper,
+            'is_active' => $this->is_active,
+        ];
+    }
+
     public function goals(): HasMany
     {
         return $this->hasMany(MatchGoal::class);

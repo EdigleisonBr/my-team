@@ -62,3 +62,10 @@
 .btn-text-primary:hover, .btn-text-primary:focus { background: rgba(var(--bs-primary-rgb), .08); }
 .btn-text-secondary { color: #8592a3; background: transparent; border-color: transparent; }
 .btn-text-secondary:hover, .btn-text-secondary:focus { background: rgba(133, 146, 163, .12); }
+
+/* Tabelas no celular: menos respiro lateral e nome quebrando linha, para o menu "⋮" caber na tela */
+@media (max-width: 575.98px) {
+  .table-compact-sm > :not(caption) > * > * { padding-left: .5rem; padding-right: .5rem; }
+  .table-compact-sm > :not(caption) > * > *:first-child { padding-left: 1rem; white-space: normal; }
+  .table-compact-sm th { letter-spacing: 0; }
+}

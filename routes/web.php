@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AthleteController;
 use App\Http\Controllers\Admin\ClubSettingsController;
 use App\Http\Controllers\Admin\OnboardingController;
 use App\Http\Controllers\Auth\InvitationController;
@@ -30,6 +31,10 @@ Route::middleware(['auth', 'club.active', 'club.onboarded'])->prefix('admin')->n
     // Dados do time
     Route::get('/club', [ClubSettingsController::class, 'edit'])->name('club.edit');
     Route::put('/club', [ClubSettingsController::class, 'update'])->name('club.update');
+
+    // Atletas: criar e editar acontecem no painel lateral da própria lista
+    Route::resource('athletes', AthleteController::class)->only(['index', 'store', 'update', 'destroy']);
+    Route::put('athletes/{athlete}/status', [AthleteController::class, 'toggleStatus'])->name('athletes.status');
 });
 
 // Área do administrador da plataforma

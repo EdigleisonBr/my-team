@@ -5,6 +5,7 @@ namespace App\Http\Requests\Admin;
 use App\Models\Team;
 use App\Rules\ClubSlug;
 use App\Support\CurrentClub;
+use App\Support\PhoneNumber;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
 
@@ -20,7 +21,7 @@ class UpdateClubProfileRequest extends FormRequest
     {
         $this->merge([
             'slug' => ClubSlug::normalize($this->input('slug')),
-            'responsible_phone' => $this->formatPhone($this->input('responsible_phone')),
+            'responsible_phone' => PhoneNumber::format($this->input('responsible_phone')),
         ]);
     }
 
@@ -38,7 +39,7 @@ class UpdateClubProfileRequest extends FormRequest
             'secondary_color' => $color,
             'tertiary_color' => $color,
             'responsible_name' => ['required', 'string', 'max:120'],
-            'responsible_phone' => ['nullable', 'string', 'regex:/^(\(\d{2}\) \d{4,5}-\d{4}|\d{12,13})$/'],
+            'responsible_phone' => ['nullable', 'string', 'regex:'.PhoneNumber::PATTERN],
             'slug' => ['required', new ClubSlug($club?->id)],
         ];
     }
@@ -84,21 +85,8 @@ class UpdateClubProfileRequest extends FormRequest
             'shield.max' => 'O escudo pode ter no máximo 2 MB.',
             'shield.image' => 'Envie uma imagem JPG, PNG ou WebP.',
             'shield.mimes' => 'Envie uma imagem JPG, PNG ou WebP.',
-            'responsible_phone.regex' => 'Informe o celular com DDD, ex.: (16) 99999-9999.',
+            'responsible_phone.regex' => PhoneNumber::MESSAGE,
             '*_color.regex' => 'Escolha uma cor válida.',
         ];
-    }
-
-    // Guarda o celular no formato (16) 99999-9999; vazio vira nulo
-    private function formatPhone(?string $value): ?string
-    {
-        $digits = preg_replace('/\D/', '', (string) $value);
-
-        return match (strlen($digits)) {
-            0 => null,
-            10 => sprintf('(%s) %s-%s', substr($digits, 0, 2), substr($digits, 2, 4), substr($digits, 6)),
-            11 => sprintf('(%s) %s-%s', substr($digits, 0, 2), substr($digits, 2, 5), substr($digits, 7)),
-            default => $digits, // fora do padrão: a validação recusa ou aceita com DDI
-        };
     }
 }
