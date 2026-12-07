@@ -11,6 +11,7 @@ export default defineConfig({
                 'resources/js/admin/app.js',
                 'resources/js/public/club.js',
                 'resources/js/public/home.js',
+                'resources/js/platform/teams.js',
                 'resources/js/admin/club-form.js',
                 'resources/js/admin/athletes.js',
                 'resources/js/admin/competitions.js',

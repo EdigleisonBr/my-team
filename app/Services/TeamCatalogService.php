@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Club;
 use App\Models\FootballMatch;
 use App\Models\Team;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -30,9 +31,26 @@ class TeamCatalogService
             return new Collection;
         }
 
+        return $this->applySearch(Team::query(), $query)
+            ->when($exceptClub, fn ($builder) => $builder->whereKeyNot($exceptClub->team_id))
+            ->orderByRaw('CASE WHEN normalized_name = ? THEN 0 ELSE 1 END', [$name])
+            ->orderBy('name')
+            ->orderBy('reference')
+            ->limit($limit)
+            ->get();
+    }
+
+    // Filtro da busca (nome normalizado, ou todas as palavras em nome + referência), também usado no catálogo da plataforma
+    public function applySearch(Builder $builder, string $query): Builder
+    {
+        $name = TeamNameNormalizer::normalizeName($query);
+        $words = collect(preg_split('/\s+/', $query))
+            ->map(fn (string $word) => TeamNameNormalizer::normalizeName($word))
+            ->filter()
+            ->unique();
         $nameAndReference = $this->concat('normalized_name', 'normalized_reference');
 
-        return Team::query()
+        return $builder
             ->where(function ($builder) use ($name, $words, $nameAndReference) {
                 if ($name !== '') {
                     $builder->where('normalized_name', 'like', "%{$name}%");
@@ -42,13 +60,7 @@ class TeamCatalogService
                         $words->each(fn (string $word) => $all->whereRaw("{$nameAndReference} like ?", ["%{$word}%"]));
                     });
                 }
-            })
-            ->when($exceptClub, fn ($builder) => $builder->whereKeyNot($exceptClub->team_id))
-            ->orderByRaw('CASE WHEN normalized_name = ? THEN 0 ELSE 1 END', [$name])
-            ->orderBy('name')
-            ->orderBy('reference')
-            ->limit($limit)
-            ->get();
+            });
     }
 
     // RN-T04: parecidos = mesmo nome normalizado, um nome contido no outro ou os 4 primeiros caracteres iguais
@@ -117,7 +129,7 @@ class TeamCatalogService
         return $team;
     }
 
-    // Edição de adversário pelo time (nome, referência e escudo)
+    // Edição pelo time (nome, referência e escudo) ou pela plataforma (também as cores, quando informadas)
     public function update(Team $team, array $data, ?UploadedFile $shield = null): void
     {
         $oldShield = $team->shield_path;
@@ -125,6 +137,7 @@ class TeamCatalogService
 
         try {
             $team->fill(['name' => $data['name'], 'reference' => $data['reference'] ?? null]);
+            $team->fill(array_intersect_key($data, array_flip(['primary_color', 'secondary_color', 'tertiary_color'])));
 
             if ($newShield !== null) {
                 $team->shield_path = $newShield;

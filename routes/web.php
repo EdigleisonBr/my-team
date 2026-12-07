@@ -6,11 +6,13 @@ use App\Http\Controllers\Admin\CompetitionController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\MatchController;
 use App\Http\Controllers\Admin\MatchGoalController;
+use App\Http\Controllers\Admin\MatchInstagramController;
 use App\Http\Controllers\Admin\OnboardingController;
 use App\Http\Controllers\Admin\OpponentController;
 use App\Http\Controllers\Admin\TeamCatalogController;
 use App\Http\Controllers\Auth\InvitationController;
 use App\Http\Controllers\Platform\ClubController;
+use App\Http\Controllers\Platform\TeamController;
 use App\Http\Controllers\Public\ClubPageController;
 use App\Http\Controllers\Public\HomeController;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
@@ -55,6 +57,7 @@ Route::middleware(['auth', 'club.active', 'club.onboarded'])->prefix('admin')->n
     Route::resource('matches', MatchController::class)->except('show');
     Route::get('matches/{match}/goals', [MatchGoalController::class, 'edit'])->name('matches.goals.edit');
     Route::put('matches/{match}/goals', [MatchGoalController::class, 'update'])->name('matches.goals.update');
+    Route::get('matches/{match}/instagram', MatchInstagramController::class)->name('matches.instagram');
 
     // Adversários e catálogo compartilhado (RN-T03 a T06)
     Route::get('opponents', [OpponentController::class, 'index'])->name('opponents.index');
@@ -73,6 +76,11 @@ Route::middleware(['auth', 'platform.admin'])->prefix('platform')->name('platfor
     Route::put('clubs/{club}/reactivate', [ClubController::class, 'reactivate'])->name('clubs.reactivate');
     Route::post('clubs/{club}/invite', [ClubController::class, 'invite'])->middleware('throttle:invitations')->name('clubs.invite');
     Route::post('clubs/{club}/admins', [ClubController::class, 'storeAdmin'])->middleware('throttle:invitations')->name('clubs.admins.store');
+
+    // Catálogo de times: editar qualquer time, excluir sem partidas e mesclar duplicados (RN-T05 a T07)
+    Route::resource('teams', TeamController::class)->only(['index', 'edit', 'update', 'destroy']);
+    Route::get('teams/{team}/merge', [TeamController::class, 'merge'])->name('teams.merge');
+    Route::post('teams/{team}/merge', [TeamController::class, 'mergeStore'])->name('teams.merge.store');
 });
 
 // Página pública do time: registrada por último, com restrição de slug, para não capturar as outras rotas.

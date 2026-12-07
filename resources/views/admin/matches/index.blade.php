@@ -94,6 +94,12 @@
                             @endif
                         </div>
                         <div class="acts">
+                            @if ($canHaveGoals)
+                                <button type="button" class="btn btn-icon btn-sm btn-label-info" title="Texto para o Instagram" aria-label="Texto para o Instagram"
+                                    data-instagram-url="{{ route('admin.matches.instagram', $match) }}">
+                                    <i class="bx bxl-instagram"></i>
+                                </button>
+                            @endif
                             @if ($canHaveGoals && $goalsRoute)
                                 <a class="btn btn-icon btn-sm btn-label-primary" href="{{ route($goalsRoute, $match) }}" title="Gols" aria-label="Gols da partida">
                                     <i class="bx bx-football"></i>
@@ -122,6 +128,26 @@
                 @endif
             </div>
         @endif
+    </div>
+
+    {{-- Texto pronto para o Instagram (RN-I01): editável antes de copiar --}}
+    <div class="modal fade" id="instagram-modal" tabindex="-1" aria-labelledby="instagram-title" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="instagram-title"><i class="bx bxl-instagram me-1"></i>Texto para o Instagram</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body">
+                    <label class="visually-hidden" for="instagram-text">Texto</label>
+                    <textarea id="instagram-text" class="form-control" rows="8" data-instagram-text></textarea>
+                    <small class="text-muted">Os @ vêm do cadastro de cada atleta. Edite à vontade antes de copiar.</small>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" data-instagram-copy><i class="bx bx-copy me-1"></i><span>Copiar texto</span></button>
+                </div>
+            </div>
+        </div>
     </div>
 
     {{-- Confirmação de exclusão (RN-P06) --}}

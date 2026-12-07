@@ -36,3 +36,40 @@ if (modalElement) {
     });
   });
 }
+
+// Texto para o Instagram (RN-I01): busca o texto da partida, deixa editar e copia
+const instagramElement = document.getElementById('instagram-modal');
+if (instagramElement) {
+  const instagram = bootstrap.Modal.getOrCreateInstance(instagramElement);
+  const text = instagramElement.querySelector('[data-instagram-text]');
+  const copy = instagramElement.querySelector('[data-instagram-copy]');
+  const copyLabel = copy.querySelector('span');
+
+  document.querySelectorAll('[data-instagram-url]').forEach((button) => {
+    button.addEventListener('click', async () => {
+      button.disabled = true;
+      try {
+        const response = await fetch(button.dataset.instagramUrl, { headers: { Accept: 'application/json' } });
+        if (!response.ok) throw new Error(response.statusText);
+        text.value = (await response.json()).text;
+        copyLabel.textContent = 'Copiar texto';
+        instagram.show();
+      } catch {
+        alert('Não foi possível montar o texto agora. Tente de novo.');
+      } finally {
+        button.disabled = false;
+      }
+    });
+  });
+
+  copy.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(text.value);
+    } catch {
+      // Sem acesso à área de transferência (http ou navegador antigo): copia pela seleção
+      text.select();
+      document.execCommand('copy');
+    }
+    copyLabel.textContent = 'Copiado!';
+  });
+}
