@@ -1,6 +1,10 @@
 /* Ajustes do admin sobre o tema Sneat */
 .app-brand .shield { flex: 0 0 auto; }
 .app-brand-text.team { font-size: 1.15rem; text-transform: none; color: #233446; }
+/* Topo do menu lateral: respiro acima do logo, alinhado à barra de cima */
+.layout-menu .app-brand.demo { height: auto; min-height: 84px; padding-top: 1.25rem; padding-bottom: .75rem; }
+.layout-menu .app-brand-text.team { font-size: 1.3rem; }
+.layout-menu .app-brand-logo i { font-size: 2.4rem !important; }
 .team-colors { display: inline-flex; gap: 3px; margin-left: 6px; }
 .team-colors span { width: 9px; height: 9px; border-radius: 50%; border: 1px solid #d9dee3; }
 .comp-switch { min-width: 240px; }

@@ -15,7 +15,7 @@
     <div class="app-brand demo">
         <a href="{{ route('admin.dashboard') }}" class="app-brand-link">
             @isset($team)
-                <x-shield :team="$team" :size="34" />
+                <x-shield :team="$team" :size="44" />
                 <span class="app-brand-text team menu-text fw-bolder ms-2">{{ $team->name }}</span>
                 <span class="team-colors" aria-hidden="true">
                     @foreach (array_filter([$team->primary_color, $team->secondary_color, $team->tertiary_color]) as $color)
