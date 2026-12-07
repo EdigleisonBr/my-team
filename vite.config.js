@@ -15,6 +15,7 @@ export default defineConfig({
                 'resources/js/admin/opponents.js',
                 'resources/js/admin/matches.js',
                 'resources/js/admin/match-form.js',
+                'resources/js/admin/match-goals.js',
             ],
             refresh: true,
         }),

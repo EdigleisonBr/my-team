@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AthleteController;
 use App\Http\Controllers\Admin\ClubSettingsController;
 use App\Http\Controllers\Admin\CompetitionController;
 use App\Http\Controllers\Admin\MatchController;
+use App\Http\Controllers\Admin\MatchGoalController;
 use App\Http\Controllers\Admin\OnboardingController;
 use App\Http\Controllers\Admin\OpponentController;
 use App\Http\Controllers\Admin\TeamCatalogController;
@@ -46,6 +47,8 @@ Route::middleware(['auth', 'club.active', 'club.onboarded'])->prefix('admin')->n
 
     // Partidas
     Route::resource('matches', MatchController::class)->except('show');
+    Route::get('matches/{match}/goals', [MatchGoalController::class, 'edit'])->name('matches.goals.edit');
+    Route::put('matches/{match}/goals', [MatchGoalController::class, 'update'])->name('matches.goals.update');
 
     // Adversários e catálogo compartilhado (RN-T03 a T06)
     Route::get('opponents', [OpponentController::class, 'index'])->name('opponents.index');
