@@ -30,6 +30,15 @@ return [
 
     'disks' => [
 
+        // Escudos enviados, servidos direto de public/uploads/shields (sem storage:link, seção 12)
+        'shields' => [
+            'driver' => 'local',
+            'root' => public_path('uploads/shields'),
+            'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/uploads/shields',
+            'visibility' => 'public',
+            'throw' => false,
+        ],
+
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),

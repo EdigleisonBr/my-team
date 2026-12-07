@@ -15,7 +15,7 @@ return [
     'shield' => [
         'max_kb' => 2048,
         'size' => 256,
-        'directory' => 'uploads/shields',
+        'directory' => 'uploads/shields', // relativo a public/ (disco "shields")
     ],
 
     // Administrador da plataforma criado pelo PlatformAdminSeeder

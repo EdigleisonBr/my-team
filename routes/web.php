@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Admin\ClubSettingsController;
+use App\Http\Controllers\Admin\OnboardingController;
 use App\Http\Controllers\Auth\InvitationController;
 use App\Http\Controllers\Platform\ClubController;
 use App\Http\Controllers\Public\ClubPageController;
@@ -18,7 +20,16 @@ Route::middleware(['guest', 'signed'])->group(function () {
 // Área do administrador do time
 Route::middleware(['auth', 'club.active', 'club.onboarded'])->prefix('admin')->name('admin.')->group(function () {
     Route::view('/', 'admin.dashboard')->name('dashboard');
-    Route::view('/onboarding', 'admin.onboarding')->name('onboarding');
+
+    // Primeiro acesso (RN-C03)
+    Route::get('/onboarding', [OnboardingController::class, 'show'])->name('onboarding');
+    Route::post('/onboarding', [OnboardingController::class, 'store'])->name('onboarding.store');
+    Route::get('/onboarding/done', [OnboardingController::class, 'done'])->name('onboarding.done');
+    Route::get('/onboarding/slug', [OnboardingController::class, 'slug'])->name('onboarding.slug');
+
+    // Dados do time
+    Route::get('/club', [ClubSettingsController::class, 'edit'])->name('club.edit');
+    Route::put('/club', [ClubSettingsController::class, 'update'])->name('club.update');
 });
 
 // Área do administrador da plataforma

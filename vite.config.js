@@ -5,7 +5,12 @@ import laravel from 'laravel-vite-plugin';
 export default defineConfig({
     plugins: [
         laravel({
-            input: ['resources/css/public.css', 'resources/css/admin.css', 'resources/js/admin/app.js'],
+            input: [
+                'resources/css/public.css',
+                'resources/css/admin.css',
+                'resources/js/admin/app.js',
+                'resources/js/admin/club-form.js',
+            ],
             refresh: true,
         }),
     ],
