@@ -284,6 +284,6 @@
             </aside>
         </div>
 
-        <div class="footer-x">Página oficial do {{ $team->name }} · feito com <a href="{{ route('home') }}">Meu Time</a></div>
+        <div class="footer-x"><a href="{{ route('home') }}">Meu Time</a> - {{ $team->name }} | development by EbrTech</div>
     </main>
 @endsection
