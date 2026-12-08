@@ -34,7 +34,11 @@
                 <div class="card-body">
                     @if ($competitions->isEmpty())
                         <div class="alert alert-warning mb-0">
-                            Toda partida pertence a um campeonato. <a href="{{ route('admin.competitions.index') }}">Crie um campeonato</a> antes de lançar partidas.
+                            @if ($hasCompetitions)
+                                Todos os campeonatos estão encerrados. Para incluir partidas, <a href="{{ route('admin.competitions.index') }}">reabra um campeonato ou crie outro</a>.
+                            @else
+                                Toda partida pertence a um campeonato. <a href="{{ route('admin.competitions.index') }}">Crie um campeonato</a> antes de lançar partidas.
+                            @endif
                         </div>
                     @else
                         <form method="POST" action="{{ $match->exists ? route('admin.matches.update', $match) : route('admin.matches.store') }}" novalidate data-match-form>

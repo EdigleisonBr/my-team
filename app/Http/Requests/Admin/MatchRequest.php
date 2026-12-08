@@ -4,6 +4,7 @@ namespace App\Http\Requests\Admin;
 
 use App\Enums\MatchStatus;
 use App\Enums\Venue;
+use App\Models\Competition;
 use App\Models\FootballMatch;
 use App\Support\CurrentClub;
 use Illuminate\Foundation\Http\FormRequest;
@@ -36,7 +37,7 @@ class MatchRequest extends FormRequest
         $scoreRequired = Rule::requiredIf(fn () => MatchStatus::tryFrom((string) $this->input('status'))?->countsInStats() ?? false);
 
         return [
-            'competition_id' => ['required', 'integer', Rule::exists('competitions', 'id')->where('club_id', $club->id)],
+            'competition_id' => ['required', 'integer', Rule::exists('competitions', 'id')->where('club_id', $club->id), $this->competitionIsOpen(...)],
             'played_on' => ['required', 'date', 'after:2000-01-01', 'before:2100-01-01'],
             'kickoff_at' => ['nullable', 'date_format:H:i'],
             'venue' => ['required', Rule::enum(Venue::class)],
@@ -46,6 +47,20 @@ class MatchRequest extends FormRequest
             'goals_against' => [$scoreRequired, 'nullable', 'integer', 'min:0', 'max:99'],
             'confirm_remove_goals' => ['nullable', 'boolean'],
         ];
+    }
+
+    // Campeonato encerrado não recebe partidas. A partida que já está nele continua editável (corrigir placar, gols).
+    private function competitionIsOpen(string $attribute, mixed $value, \Closure $fail): void
+    {
+        $match = $this->route('match');
+        if ($match instanceof FootballMatch && (int) $match->competition_id === (int) $value) {
+            return;
+        }
+
+        $competition = Competition::find($value);
+        if ($competition !== null && ! $competition->isOngoing()) {
+            $fail("O campeonato {$competition->name} está encerrado. Para incluir partidas, reabra-o em Campeonatos.");
+        }
     }
 
     public function after(): array

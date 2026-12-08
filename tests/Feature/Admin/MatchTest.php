@@ -184,6 +184,41 @@ class MatchTest extends TestCase
             ->assertSessionHasErrors('competition_id');
     }
 
+    public function test_finished_competition_does_not_accept_new_matches(): void
+    {
+        $existing = $this->match(['goals_for' => 2, 'goals_against' => 0]);
+        $open = Competition::factory()->create(['club_id' => $this->club->id, 'name' => 'Copa Aberta']);
+        $openMatch = $this->match(['competition_id' => $open->id]);
+        $this->competition->update(['status' => 'finished']);
+
+        // Nova partida e partida movida para ele: recusadas
+        $this->post(route('admin.matches.store'), $this->data())->assertSessionHasErrors('competition_id');
+        $this->put(route('admin.matches.update', $openMatch), $this->data())->assertSessionHasErrors('competition_id');
+        $this->assertSame(2, FootballMatch::count());
+
+        // A partida que já está nele continua editável
+        $this->put(route('admin.matches.update', $existing), $this->data(['goals_for' => 4]))->assertSessionHasNoErrors();
+        $this->assertSame(4, $existing->fresh()->goals_for);
+
+        // O formulário de nova partida só oferece campeonatos em andamento, e a lista desabilita o botão
+        $this->get(route('admin.matches.create', ['competition' => $this->competition->id]))
+            ->assertOk()->assertSee('Copa Aberta')->assertDontSee('Amistosos 2026');
+        $this->get(route('admin.matches.index', ['competition' => $this->competition->id]))
+            ->assertSee('Campeonato encerrado. Para incluir partidas, reabra-o em Campeonatos.');
+
+        // Reaberto, volta a aceitar
+        $this->competition->update(['status' => 'ongoing']);
+        $this->post(route('admin.matches.store'), $this->data())->assertSessionHasNoErrors();
+        $this->assertSame(3, FootballMatch::count());
+    }
+
+    public function test_create_form_warns_when_all_competitions_are_finished(): void
+    {
+        $this->competition->update(['status' => 'finished']);
+
+        $this->get(route('admin.matches.create'))->assertOk()->assertSee('Todos os campeonatos estão encerrados.');
+    }
+
     public function test_score_cannot_be_reduced_below_assigned_goals(): void
     {
         $match = $this->match(['goals_for' => 3, 'goals_against' => 2]);

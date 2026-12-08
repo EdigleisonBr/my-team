@@ -34,9 +34,15 @@
                     <noscript><button class="btn btn-sm btn-outline-secondary mt-1">Ver</button></noscript>
                 </form>
             @endif
-            <a href="{{ route('admin.matches.create', array_filter(['competition' => $competition?->id])) }}" class="btn btn-primary">
-                <i class="bx bx-plus me-1"></i>Nova partida
-            </a>
+            @if ($competition && ! $competition->isOngoing())
+                <span class="d-inline-block" tabindex="0" title="Campeonato encerrado. Para incluir partidas, reabra-o em Campeonatos.">
+                    <button type="button" class="btn btn-primary" disabled><i class="bx bx-plus me-1"></i>Nova partida</button>
+                </span>
+            @else
+                <a href="{{ route('admin.matches.create', array_filter(['competition' => $competition?->id])) }}" class="btn btn-primary">
+                    <i class="bx bx-plus me-1"></i>Nova partida
+                </a>
+            @endif
         </div>
 
         @if ($competitions->isEmpty())

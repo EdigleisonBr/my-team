@@ -24,7 +24,13 @@
                 </select>
             </form>
         @endif
-        <a href="{{ route('admin.matches.create', array_filter(['competition' => $competition?->id])) }}" class="btn btn-primary"><i class="bx bx-plus me-1"></i>Nova partida</a>
+        @if ($competition && ! $competition->isOngoing())
+            <span class="d-inline-block" tabindex="0" title="Campeonato encerrado. Para incluir partidas, reabra-o em Campeonatos.">
+                <button type="button" class="btn btn-primary" disabled><i class="bx bx-plus me-1"></i>Nova partida</button>
+            </span>
+        @else
+            <a href="{{ route('admin.matches.create', array_filter(['competition' => $competition?->id])) }}" class="btn btn-primary"><i class="bx bx-plus me-1"></i>Nova partida</a>
+        @endif
     </div>
 
     <div class="row g-3 mb-4">
@@ -89,7 +95,9 @@
                         </a>
                     @else
                         <p class="text-muted my-3">Nenhum jogo agendado neste campeonato.</p>
-                        <a href="{{ route('admin.matches.create', array_filter(['competition' => $competition?->id])) }}" class="btn btn-sm btn-outline-primary w-100">Agendar partida</a>
+                        @if (! $competition || $competition->isOngoing())
+                            <a href="{{ route('admin.matches.create', array_filter(['competition' => $competition?->id])) }}" class="btn btn-sm btn-outline-primary w-100">Agendar partida</a>
+                        @endif
                     @endif
                 </div>
             </div>

@@ -75,9 +75,13 @@ class MatchController extends Controller
 
     public function create(Request $request): View
     {
+        // RN-K05: vem com o último campeonato usado, desde que esteja em andamento
+        $open = $this->competitions()->filter->isOngoing();
+        $competitionId = collect([$request->integer('competition'), FootballMatch::lastUsedCompetitionId()])
+            ->first(fn ($id) => $id && $open->contains('id', $id)) ?? $open->first()?->id;
+
         $match = new FootballMatch([
-            // RN-K05: vem com o último campeonato usado
-            'competition_id' => $request->integer('competition') ?: FootballMatch::lastUsedCompetitionId(),
+            'competition_id' => $competitionId,
             'played_on' => today(),
             'venue' => Venue::Home,
             'status' => MatchStatus::Scheduled,
@@ -133,7 +137,9 @@ class MatchController extends Controller
 
         return view('admin.matches.form', [
             'match' => $match,
-            'competitions' => $this->competitions(),
+            // Campeonato encerrado não recebe partidas; a partida que já está nele mantém o seu
+            'competitions' => $this->competitions()->filter(fn ($competition) => $competition->isOngoing() || $competition->id === $match->competition_id)->values(),
+            'hasCompetitions' => Competition::query()->exists(),
             'opponent' => $opponentId ? Team::find($opponentId) : null,
             'assigned' => $match->exists ? array_sum($match->assignedGoals()) : 0,
         ]);
