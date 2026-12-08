@@ -27,6 +27,27 @@ function updateKeeperSuggestion(group, max, sum) {
   }
 }
 
+// Atalho na barra do Salvar: leva de "Quem marcou?" a "Quem sofreu os gols?" e volta
+const jump = form.querySelector('[data-jump]');
+const [scoredGroup, concededGroup] = groups;
+
+// "Quem sofreu" ainda abaixo do meio da tela: o atalho desce; senão, sobe
+const jumpGoesDown = () => concededGroup.getBoundingClientRect().top > window.innerHeight / 2;
+
+function updateJump() {
+  if (!jump) return;
+  const target = jumpGoesDown() ? concededGroup : scoredGroup;
+  const label = jumpGoesDown() ? 'Quem sofreu' : 'Quem marcou';
+  jump.innerHTML = `<i class="bx ${jumpGoesDown() ? 'bx-down-arrow-alt' : 'bx-up-arrow-alt'}"></i> ${label} (${sumOf(target)}/${target.dataset.max})`;
+}
+
+if (jump) {
+  jump.addEventListener('click', () => {
+    (jumpGoesDown() ? concededGroup : scoredGroup).scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  window.addEventListener('scroll', updateJump, { passive: true });
+}
+
 function render() {
   let missing = 0;
 
@@ -46,6 +67,8 @@ function render() {
 
     updateKeeperSuggestion(group, max, sum);
   });
+
+  updateJump();
 
   saveMessage.innerHTML = missing === 0
     ? '<span class="text-success"><i class="bx bx-check-circle"></i> Tudo certo: os gols batem com o placar.</span>'

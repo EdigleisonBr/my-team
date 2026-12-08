@@ -50,7 +50,7 @@
                 @method('PUT')
 
                 {{-- Gols marcados: atletas, gol contra e convidado (RN-G01) --}}
-                <div class="card mb-3" data-goal-group="for" data-max="{{ $match->goals_for }}">
+                <div class="card mb-3 goal-section" id="quem-marcou" data-goal-group="for" data-max="{{ $match->goals_for }}">
                     <div class="card-header pb-2">
                         <div class="d-flex align-items-center">
                             <h5 class="mb-0 flex-grow-1"><i class="bx bx-football text-success me-1"></i>Quem marcou?</h5>
@@ -95,7 +95,7 @@
                 </div>
 
                 {{-- Gols sofridos: goleiros primeiro (RN-G02) --}}
-                <div class="card mb-3" data-goal-group="against" data-max="{{ $match->goals_against }}">
+                <div class="card mb-3 goal-section" id="quem-sofreu" data-goal-group="against" data-max="{{ $match->goals_against }}">
                     <div class="card-header pb-2">
                         <div class="d-flex align-items-center">
                             <h5 class="mb-0 flex-grow-1"><i class="bx bx-shield-x text-danger me-1"></i>Quem sofreu os gols?</h5>
@@ -148,6 +148,10 @@
                 </div>
 
                 <div class="save-bar rounded d-flex align-items-center gap-3 mb-3">
+                    {{-- Atalho entre os dois blocos; só faz sentido quando os dois têm gols para atribuir --}}
+                    @if ($match->goals_for > 0 && $match->goals_against > 0)
+                        <button type="button" class="btn btn-sm btn-outline-primary text-nowrap" data-jump></button>
+                    @endif
                     <div class="flex-grow-1 small" data-save-message role="status" aria-live="polite"></div>
                     <button type="submit" class="btn btn-primary"><i class="bx bx-save me-1"></i>Salvar</button>
                 </div>

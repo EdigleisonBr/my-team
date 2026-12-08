@@ -149,6 +149,16 @@ class MatchGoalTest extends TestCase
             ->assertSeeInOrder(['Paredão', 'Zeca', 'Tizil', 'Bebel']);
     }
 
+    public function test_jump_shortcut_appears_only_with_goals_on_both_sides(): void
+    {
+        $this->get(route('admin.matches.goals.edit', $this->match))
+            ->assertSee('id="quem-sofreu"', false)
+            ->assertSee('data-jump', false);
+
+        $this->match->update(['goals_against' => 0]);
+        $this->get(route('admin.matches.goals.edit', $this->match))->assertDontSee('data-jump', false);
+    }
+
     public function test_line_player_can_be_set_as_keeper(): void
     {
         $this->save(['conceded' => [$this->bebel->id => 1, $this->keeper->id => 1]])->assertSessionHasNoErrors();
