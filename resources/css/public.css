@@ -102,7 +102,7 @@ html { scroll-behavior: smooth; }
 /* Artilharia */
 .podium { display: grid; grid-template-columns: 1fr 1.15fr 1fr; align-items: end; gap: 8px; margin-bottom: 12px; text-align: center; }
 .podium .p { border-radius: 14px 14px 6px 6px; padding: 12px 6px; color: #fff; }
-.podium .p .avatar-i { width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,.25); display: grid; place-items: center; margin: 0 auto 6px; font-weight: 800; }
+.podium .p .avatar-i { width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,.25); display: grid; place-items: center; margin: 0 auto 6px; font-weight: 800; font-size: 1.1rem; }
 .podium .p b { display: block; font-size: .92rem; } .podium .p .g { font-size: 1.5rem; font-weight: 800; }
 .podium .p1 { background: linear-gradient(180deg, #f59e0b, #b45309); padding-top: 22px; }
 .podium .p2 { background: linear-gradient(180deg, #94a3b8, #475569); }

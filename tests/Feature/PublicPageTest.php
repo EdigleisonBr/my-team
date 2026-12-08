@@ -77,7 +77,9 @@ class PublicPageTest extends TestCase
             ->assertSee('Aniversariantes de dezembro')
             ->assertSee('🎂 hoje', false)
             ->assertSee('--team-primary: #0b3d91', false)
-            ->assertSee('Meu Time</a> - Nonô FC | Desenvolvido por EbrTech', false);
+            ->assertSee('Meu Time</a> - Nonô FC | Desenvolvido por EbrTech', false)
+            ->assertSee('<div class="avatar-i">1º</div>', false) // colocação no círculo do pódio
+            ->assertDontSee('<div class="avatar-i" aria-hidden="true">BE</div>', false);
     }
 
     public function test_page_never_shows_personal_data(): void

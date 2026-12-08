@@ -244,10 +244,10 @@
                             <div class="podium">
                                 @foreach ($podium as [$index, $scorer])
                                     <div class="p p{{ min($scorer->position, 3) }}">
-                                        <div class="avatar-i" aria-hidden="true">{{ mb_strtoupper(mb_substr($scorer->nickname, 0, 2)) }}</div>
+                                        {{-- A colocação fica no círculo, em destaque --}}
+                                        <div class="avatar-i">{{ $scorer->position }}º</div>
                                         <b class="text-break">{{ $scorer->nickname }}</b>
                                         <div class="g">{{ $scorer->goals }}</div>
-                                        <small>{{ $scorer->position }}º</small>
                                     </div>
                                 @endforeach
                             </div>
