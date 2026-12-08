@@ -155,6 +155,17 @@ class AthleteTest extends TestCase
         $this->assertTrue($athlete->fresh()->is_active);
     }
 
+    public function test_list_has_an_active_switch_per_athlete(): void
+    {
+        $athlete = $this->athlete(['nickname' => 'Bebel']);
+
+        $this->get(route('admin.athletes.index'))
+            ->assertOk()
+            ->assertSee('data-status-switch', false)
+            ->assertSee('action="'.route('admin.athletes.status', $athlete).'"', false)
+            ->assertSee('Bebel ativo');
+    }
+
     public function test_reactivation_is_refused_when_nickname_is_in_use(): void
     {
         $inactive = $this->athlete(['nickname' => 'Bebel', 'is_active' => false]);

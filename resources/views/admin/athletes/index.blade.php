@@ -53,6 +53,7 @@
                             <th>Aniversário</th>
                             <th class="d-none d-md-table-cell">Celular</th>
                             <th class="d-none d-md-table-cell">Instagram</th>
+                            <th class="text-center">Ativo</th>
                             <th><span class="visually-hidden">Ações</span></th>
                         </tr>
                     </thead>
@@ -62,7 +63,7 @@
                             <tr data-athlete-row data-search="{{ $athlete->nickname }} {{ $athlete->full_name }}">
                                 <td>
                                     <div class="d-flex align-items-center gap-2">
-                                        <span class="avatar avatar-sm"><span class="avatar-initial rounded-circle bg-label-primary">{{ $athlete->initials() }}</span></span>
+                                        <span class="avatar avatar-sm flex-shrink-0"><span class="avatar-initial rounded-circle bg-label-primary">{{ $athlete->initials() }}</span></span>
                                         <div>
                                             <b>{{ $athlete->nickname }}</b>
                                             @if ($athlete->is_goalkeeper)
@@ -82,6 +83,17 @@
                                     @else
                                         <span class="text-muted">—</span>
                                     @endif
+                                </td>
+                                <td class="text-center">
+                                    {{-- Ativar/inativar direto na lista, sem abrir a edição --}}
+                                    <form method="POST" action="{{ route('admin.athletes.status', $athlete) }}" class="d-inline-flex justify-content-center">
+                                        @csrf
+                                        @method('PUT')
+                                        <div class="form-check form-switch m-0">
+                                            <input class="form-check-input" type="checkbox" role="switch" data-status-switch @checked($athlete->is_active)
+                                                aria-label="{{ $athlete->nickname }} ativo" title="{{ $athlete->is_active ? 'Ativo: toque para inativar' : 'Inativo: toque para reativar' }}">
+                                        </div>
+                                    </form>
                                 </td>
                                 <td class="text-end">
                                     <div class="dropdown">
@@ -123,7 +135,7 @@
                             </tr>
                         @endforeach
                         <tr data-athlete-empty hidden>
-                            <td colspan="5" class="text-center text-muted py-4">Nenhum atleta encontrado.</td>
+                            <td colspan="6" class="text-center text-muted py-4">Nenhum atleta encontrado.</td>
                         </tr>
                     </tbody>
                 </table>

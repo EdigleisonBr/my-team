@@ -86,3 +86,11 @@ function setupDelete() {
 setupSearch();
 setupForm();
 setupDelete();
+
+// Chave "Ativo" na lista: envia na hora, sem abrir a edição
+document.querySelectorAll('[data-status-switch]').forEach((input) => {
+  input.addEventListener('change', () => {
+    input.disabled = true; // evita dois envios com toques seguidos
+    input.form.submit();
+  });
+});
