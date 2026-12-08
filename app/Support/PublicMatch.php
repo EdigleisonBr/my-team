@@ -28,6 +28,9 @@ final class PublicMatch
     /** @var list<array{0: string, 1: int}> Autores dos gols: [rótulo, quantidade] */
     public readonly array $scorers;
 
+    /** @var list<array{0: int, 1: string, 2: int}> Gols por atleta: [id, apelido, quantidade] */
+    public readonly array $athleteGoals;
+
     public function __construct(array $data)
     {
         $this->date = Carbon::parse($data['played_on']);
@@ -38,6 +41,7 @@ final class PublicMatch
         $this->goalsAgainst = $data['goals_against'];
         $this->opponent = (object) $data['opponent'];
         $this->scorers = $data['scorers'];
+        $this->athleteGoals = $data['athlete_goals'] ?? [];
     }
 
     public function countsInStats(): bool

@@ -56,7 +56,7 @@ class PublicPageService
 
     public static function cacheKey(int $clubId, int $competitionId): string
     {
-        return "public.{$clubId}.{$competitionId}";
+        return "public.v2.{$clubId}.{$competitionId}";
     }
 
     private function build(Competition $competition): array
@@ -69,7 +69,7 @@ class PublicPageService
                 // Só o apelido do atleta: nenhum dado pessoal entra no cache da página pública (RN-A05)
                 'goals' => fn ($query) => $query
                     ->leftJoin('athletes', 'athletes.id', '=', 'match_goals.athlete_id')
-                    ->select('match_goals.match_id', 'match_goals.type', 'match_goals.quantity', 'athletes.nickname'),
+                    ->select('match_goals.match_id', 'match_goals.type', 'match_goals.quantity', 'match_goals.athlete_id', 'athletes.nickname'),
             ])
             ->orderByDesc('played_on')
             ->orderByDesc('kickoff_at')
@@ -86,11 +86,24 @@ class PublicPageService
                 'goals_against' => $match->goals_against,
                 'opponent' => $match->opponent->only(['name', 'reference', 'shield_path', 'primary_color', 'secondary_color', 'tertiary_color']),
                 'scorers' => $match->countsInStats() ? $this->scorersOf($match->goals) : [],
+                // Replay da artilharia: [id do atleta, apelido, gols]. O id separa atletas de mesmo apelido
+                'athlete_goals' => $match->countsInStats() ? $this->athleteGoalsOf($match->goals) : [],
             ])->all(),
             'ranking' => $this->scorers->forCompetition($competition)
                 ->map(fn (object $row) => ['nickname' => $row->nickname, 'goals' => $row->goals, 'position' => $row->position])
                 ->all(),
         ];
+    }
+
+    /** @return list<array{0: int, 1: string, 2: int}> */
+    private function athleteGoalsOf(Collection $goals): array
+    {
+        return $goals
+            ->filter(fn (MatchGoal $goal) => $goal->type === GoalType::Athlete && $goal->athlete_id)
+            ->groupBy('athlete_id')
+            ->map(fn (Collection $group) => [(int) $group->first()->athlete_id, $group->first()->nickname, (int) $group->sum('quantity')])
+            ->values()
+            ->all();
     }
 
     // Atletas por quantidade e apelido; convidado e gol contra no fim

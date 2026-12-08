@@ -82,6 +82,48 @@ class PublicPageTest extends TestCase
             ->assertDontSee('<div class="avatar-i" aria-hidden="true">BE</div>', false);
     }
 
+    public function test_scorer_replay_lists_counted_matches_in_date_order(): void
+    {
+        $competition = $this->competition('LAF 2026');
+        $bebel = $this->athlete('Bebel');
+        $william = $this->athlete('William');
+        $oldWilliam = $this->athlete('William', ['is_active' => false]); // mesmo apelido, outro atleta
+        $rival = Team::factory()->create(['name' => 'Família Silva']);
+
+        $first = $this->match($competition, ['status' => MatchStatus::Played, 'played_on' => '2026-11-01', 'venue' => Venue::Away,
+            'goals_for' => 3, 'goals_against' => 1, 'opponent_team_id' => $rival->id]);
+        $first->goals()->create(['type' => GoalType::Athlete, 'athlete_id' => $bebel->id, 'quantity' => 2]);
+        $first->goals()->create(['type' => GoalType::OwnGoal, 'quantity' => 1]);
+        $second = $this->match($competition, ['status' => MatchStatus::Played, 'played_on' => '2026-11-08', 'venue' => Venue::Home,
+            'goals_for' => 2, 'goals_against' => 0, 'opponent_team_id' => $rival->id]);
+        $second->goals()->create(['type' => GoalType::Athlete, 'athlete_id' => $william->id, 'quantity' => 1]);
+        $second->goals()->create(['type' => GoalType::Athlete, 'athlete_id' => $oldWilliam->id, 'quantity' => 1]);
+        $this->match($competition, ['status' => MatchStatus::Scheduled, 'played_on' => '2026-12-13', 'goals_for' => null, 'goals_against' => null]);
+
+        $response = $this->get('/nono-fc')->assertOk()->assertSee('data-replay-open', false);
+
+        preg_match('#<script type="application/json" id="replay-data">(.*?)</script>#s', $response->getContent(), $found);
+        $replay = json_decode($found[1], true);
+
+        // Só os jogos que contam, do mais antigo ao mais recente; o agendado fica de fora
+        $this->assertCount(2, $replay['matches']);
+        $this->assertSame('Família Silva 1 × 3 Nonô FC', $replay['matches'][0]['score']); // mandante primeiro
+        $this->assertSame('Bebel ×2 · Gol contra', $replay['matches'][0]['scorers']);
+        $this->assertSame([(string) $bebel->id => 2], $replay['matches'][0]['goals']);
+        // Os dois "William" continuam separados
+        $this->assertSame([(string) $william->id => 1, (string) $oldWilliam->id => 1], $replay['matches'][1]['goals']);
+        $this->assertSame('William', $replay['players'][$oldWilliam->id]);
+    }
+
+    public function test_scorer_replay_needs_two_matches_with_goals(): void
+    {
+        $competition = $this->competition('LAF 2026');
+        $match = $this->match($competition, ['status' => MatchStatus::Played, 'goals_for' => 1, 'goals_against' => 0]);
+        $match->goals()->create(['type' => GoalType::Athlete, 'athlete_id' => $this->athlete('Bebel')->id, 'quantity' => 1]);
+
+        $this->get('/nono-fc')->assertOk()->assertDontSee('data-replay-open', false)->assertDontSee('replay-data', false);
+    }
+
     public function test_page_never_shows_personal_data(): void
     {
         $competition = $this->competition('Amistosos');

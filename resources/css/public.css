@@ -160,3 +160,41 @@ html { scroll-behavior: smooth; }
 
 /* O atributo hidden sempre vence classes de display */
 [hidden] { display: none !important; }
+
+/* Replay da artilharia: modal no desktop, tela cheia no celular */
+.replay-open { border: 0; border-radius: 999px; background: color-mix(in srgb, var(--team-primary) 12%, #fff); color: var(--team-primary); font-weight: 700; font-size: .8rem; padding: 5px 12px; display: inline-flex; align-items: center; gap: 2px; }
+.replay-open:hover { background: color-mix(in srgb, var(--team-primary) 20%, #fff); }
+.replay { width: 540px; max-width: calc(100vw - 24px); padding: 0; border: 0; border-radius: 14px; overflow: hidden; color: #1b2333; box-shadow: 0 20px 50px rgba(17,24,39,.3); }
+.replay::backdrop { background: rgba(15,23,42,.6); }
+.replay[open] { display: flex; flex-direction: column; }
+.replay-hd { background: linear-gradient(160deg, var(--team-primary) 0%, var(--team-dark) 100%); color: #fff; padding: 14px 16px; display: flex; align-items: center; gap: 10px; }
+.replay-hd > .bx-trophy { font-size: 1.4rem; }
+.replay-title { font-weight: 700; }
+.replay-sub { font-size: .8rem; opacity: .85; }
+.replay-close { border: 0; background: transparent; color: #fff; font-size: 1.6rem; line-height: 1; padding: 0; }
+.replay-match { padding: 12px 16px; border-bottom: 1px solid #eef1f6; min-height: 72px; }
+.replay-match-n { font-size: .75rem; color: var(--muted); letter-spacing: .03em; }
+.replay-match-score { font-weight: 700; margin-top: 2px; }
+.replay-match-scorers { font-size: .8rem; color: var(--muted); margin-top: 2px; }
+.replay-list { position: relative; height: 352px; margin: 6px 0; flex: none; }
+.replay-row { position: absolute; left: 0; right: 0; height: 44px; display: flex; align-items: center; gap: 10px; padding: 0 16px; transition: top .55s cubic-bezier(.2,.8,.2,1), opacity .4s; }
+.replay-row .ps { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: .78rem; font-weight: 800; background: #eef1f6; color: #4a5568; flex: none; transition: background .4s, color .4s; }
+.replay-row .nm { width: 92px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.replay-row .br { flex: 1; height: 8px; background: #eef1f6; border-radius: 4px; overflow: hidden; }
+.replay-row .fl { height: 100%; border-radius: 4px; background: var(--team-primary); transition: width .55s ease, background .4s; }
+.replay-row .gl { width: 28px; text-align: right; font-weight: 800; }
+.replay-row .dl { width: 30px; font-size: .78rem; font-weight: 700; color: #15803d; opacity: 0; transition: opacity .25s; }
+.replay-row .dl.on { opacity: 1; }
+/* Mesmas cores do pódio do card de artilharia */
+.replay-row.m1 .ps, .replay-row.m1 .fl { background: #f59e0b; color: #fff; }
+.replay-row.m2 .ps, .replay-row.m2 .fl { background: #64748b; color: #fff; }
+.replay-row.m3 .ps, .replay-row.m3 .fl { background: #b45309; color: #fff; }
+.replay-ft { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-top: 1px solid #eef1f6; margin-top: auto; }
+.replay-play { width: 42px; height: 42px; border-radius: 50%; border: 0; background: var(--team-primary); color: #fff; font-size: 1.4rem; display: grid; place-items: center; flex: none; }
+.replay-count { font-size: .8rem; color: var(--muted); min-width: 44px; text-align: right; }
+@media (max-width: 575.98px) {
+    .replay { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; border-radius: 0; margin: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .replay-row, .replay-row .fl, .replay-row .ps { transition: none; }
+}

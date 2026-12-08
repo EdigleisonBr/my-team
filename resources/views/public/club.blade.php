@@ -16,6 +16,7 @@
     }
 
     $shareText = 'Acompanhe o '.$team->name.($competition ? ' no '.$competition->name : '').': '.$url;
+    $replay = $page ? \App\Support\ScorerReplay::from($page['matches'], $team) : null;
     $podium = $page ? collect([1, 0, 2])->map(fn ($index) => [$index, $page['ranking']->get($index)])->filter(fn ($item) => $item[1] !== null) : collect();
 @endphp
 
@@ -237,7 +238,12 @@
 
                     {{-- Artilharia: pódio 2º, 1º, 3º e o restante, com empates dividindo a posição (RN-E01) --}}
                     <section class="card-x" id="artilharia">
-                        <h2 class="section-title"><i class="bx bx-trophy" aria-hidden="true"></i> Artilharia</h2>
+                        <div class="d-flex align-items-center mb-3">
+                            <h2 class="section-title mb-0 flex-grow-1"><i class="bx bx-trophy" aria-hidden="true"></i> Artilharia</h2>
+                            @if ($replay)
+                                <button type="button" class="replay-open" data-replay-open><i class="bx bx-play" aria-hidden="true"></i> Evolução</button>
+                            @endif
+                        </div>
                         @if ($page['ranking']->isEmpty())
                             <p class="text-muted mb-0">Nenhum gol de atleta neste campeonato ainda.</p>
                         @else
@@ -286,4 +292,30 @@
 
         <div class="footer-x"><a href="{{ route('home') }}">Meu Time</a> - {{ $team->name }} | Desenvolvido por EbrTech</div>
     </main>
+
+    {{-- Replay da artilharia: a evolução jogo a jogo, montada no navegador a partir dos jogos da página --}}
+    @if ($replay)
+        <dialog class="replay" data-replay aria-labelledby="replay-title">
+            <div class="replay-hd">
+                <i class="bx bx-trophy" aria-hidden="true"></i>
+                <div class="flex-grow-1 min-w-0">
+                    <div id="replay-title" class="replay-title">Evolução da artilharia</div>
+                    <div class="replay-sub text-truncate">{{ $team->name }} · {{ $competition->name }}</div>
+                </div>
+                <button type="button" class="replay-close" data-replay-close aria-label="Fechar"><i class="bx bx-x" aria-hidden="true"></i></button>
+            </div>
+            <div class="replay-match" aria-live="polite">
+                <div class="replay-match-n" data-replay-n></div>
+                <div class="replay-match-score" data-replay-score></div>
+                <div class="replay-match-scorers" data-replay-scorers></div>
+            </div>
+            <div class="replay-list" data-replay-list></div>
+            <div class="replay-ft">
+                <button type="button" class="replay-play" data-replay-play aria-label="Reproduzir"><i class="bx bx-play" aria-hidden="true"></i></button>
+                <input type="range" class="form-range flex-grow-1" min="0" max="{{ count($replay['matches']) }}" step="1" value="0" aria-label="Escolher o jogo" data-replay-range>
+                <span class="replay-count" data-replay-count></span>
+            </div>
+        </dialog>
+        <script type="application/json" id="replay-data">@json($replay)</script>
+    @endif
 @endsection

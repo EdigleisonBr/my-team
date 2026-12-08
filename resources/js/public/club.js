@@ -1,5 +1,7 @@
 // Página pública do time: troca de campeonato e destaque da aba da seção visível
 
+import { setupReplay } from './replay';
+
 // Trocar o campeonato navega para o endereço dele (/{time}/{campeonato})
 document.querySelector('[data-navigate]')?.addEventListener('change', (event) => {
   window.location.href = event.target.value;
@@ -19,3 +21,6 @@ if ('IntersectionObserver' in window && sections.length) {
   }, { rootMargin: '-80px 0px -55% 0px' });
   sections.forEach((section) => observer.observe(section));
 }
+
+// Replay da artilharia (botão "Evolução" no card de artilharia)
+setupReplay();
