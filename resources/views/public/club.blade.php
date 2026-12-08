@@ -284,6 +284,6 @@
             </aside>
         </div>
 
-        <div class="footer-x"><a href="{{ route('home') }}">Meu Time</a> - {{ $team->name }} | development by EbrTech</div>
+        <div class="footer-x"><a href="{{ route('home') }}">Meu Time</a> - {{ $team->name }} | Desenvolvido por EbrTech</div>
     </main>
 @endsection

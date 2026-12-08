@@ -77,7 +77,7 @@ class PublicPageTest extends TestCase
             ->assertSee('Aniversariantes de dezembro')
             ->assertSee('🎂 hoje', false)
             ->assertSee('--team-primary: #0b3d91', false)
-            ->assertSee('Meu Time</a> - Nonô FC | development by EbrTech', false);
+            ->assertSee('Meu Time</a> - Nonô FC | Desenvolvido por EbrTech', false);
     }
 
     public function test_page_never_shows_personal_data(): void
@@ -220,6 +220,6 @@ class PublicPageTest extends TestCase
 
     public function test_two_segment_auth_routes_are_not_captured_by_the_team_page(): void
     {
-        $this->get('/reset-password/abc?email=a@b.com')->assertOk()->assertDontSee('development by EbrTech');
+        $this->get('/reset-password/abc?email=a@b.com')->assertOk()->assertDontSee('Desenvolvido por EbrTech');
     }
 }
