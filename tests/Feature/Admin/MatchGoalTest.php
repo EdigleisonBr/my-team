@@ -129,6 +129,26 @@ class MatchGoalTest extends TestCase
         $this->save(['scored' => [$retired->id => 1]])->assertSessionHasErrors('goals');
     }
 
+    public function test_scorers_are_ordered_by_goals_in_the_competition(): void
+    {
+        $zeca = Athlete::factory()->create(['club_id' => $this->club->id, 'nickname' => 'Zeca']);
+        $previous = FootballMatch::factory()->create(['club_id' => $this->club->id, 'competition_id' => $this->match->competition_id]);
+        $previous->goals()->create(['type' => GoalType::Athlete, 'athlete_id' => $zeca->id, 'quantity' => 3]);
+        $previous->goals()->create(['type' => GoalType::Athlete, 'athlete_id' => $this->tizil->id, 'quantity' => 1]);
+
+        // Gols de outro campeonato não contam
+        $otherCompetition = FootballMatch::factory()->create(['club_id' => $this->club->id]);
+        $otherCompetition->goals()->create(['type' => GoalType::Athlete, 'athlete_id' => $this->bebel->id, 'quantity' => 9]);
+
+        $this->get(route('admin.matches.goals.edit', $this->match))
+            ->assertSeeInOrder(['Zeca', 'Tizil', 'Bebel', 'Paredão']);
+
+        // Quem já tem gol nesta partida continua no topo
+        $this->match->goals()->create(['type' => GoalType::Athlete, 'athlete_id' => $this->keeper->id, 'quantity' => 1]);
+        $this->get(route('admin.matches.goals.edit', $this->match))
+            ->assertSeeInOrder(['Paredão', 'Zeca', 'Tizil', 'Bebel']);
+    }
+
     public function test_line_player_can_be_set_as_keeper(): void
     {
         $this->save(['conceded' => [$this->bebel->id => 1, $this->keeper->id => 1]])->assertSessionHasNoErrors();

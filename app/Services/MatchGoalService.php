@@ -3,9 +3,11 @@
 namespace App\Services;
 
 use App\Enums\GoalType;
+use App\Enums\MatchStatus;
 use App\Models\Athlete;
 use App\Models\FootballMatch;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Collection as SupportCollection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -23,6 +25,26 @@ class MatchGoalService
             ->where(fn ($query) => $query->where('is_active', true)->orWhereIn('id', $withRecords))
             ->orderBy('nickname')
             ->get();
+    }
+
+    /**
+     * Gols de cada atleta no campeonato da partida, sem contar a própria partida
+     * (assim a ordem da tela não muda ao salvar e reabrir o mesmo jogo).
+     *
+     * @return SupportCollection<int, int> atleta => gols
+     */
+    public function competitionGoals(FootballMatch $match): SupportCollection
+    {
+        return DB::table('match_goals')
+            ->join('matches', 'matches.id', '=', 'match_goals.match_id')
+            ->where('matches.club_id', $match->club_id)
+            ->where('matches.competition_id', $match->competition_id)
+            ->where('matches.id', '!=', $match->id)
+            ->whereIn('matches.status', [MatchStatus::Played->value, MatchStatus::Walkover->value])
+            ->where('match_goals.type', GoalType::Athlete->value)
+            ->groupBy('match_goals.athlete_id')
+            ->pluck(DB::raw('SUM(match_goals.quantity)'), 'match_goals.athlete_id')
+            ->map(fn ($goals) => (int) $goals);
     }
 
     /**

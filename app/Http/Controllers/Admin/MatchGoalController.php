@@ -27,8 +27,14 @@ class MatchGoalController extends Controller
         $scored = $match->goals->where('type', GoalType::Athlete)->pluck('quantity', 'athlete_id');
         $conceded = $match->concededGoals->pluck('quantity', 'athlete_id');
 
-        // Quem tem gol aparece primeiro (seção 6.3.6); depois em ordem alfabética
-        $scorers = $athletes->sortBy(fn ($athlete) => [($scored[$athlete->id] ?? 0) > 0 ? 0 : 1, mb_strtolower($athlete->nickname)])->values();
+        // Quem tem gol nesta partida aparece primeiro (seção 6.3.6); depois quem fez mais gols no campeonato;
+        // no empate, ordem alfabética
+        $competitionGoals = $this->goals->competitionGoals($match);
+        $scorers = $athletes->sortBy(fn ($athlete) => [
+            ($scored[$athlete->id] ?? 0) > 0 ? 0 : 1,
+            -($competitionGoals[$athlete->id] ?? 0),
+            mb_strtolower($athlete->nickname),
+        ])->values();
 
         // Gols sofridos: goleiros e quem já tem lançamento; os demais ficam em "Outro atleta foi para o gol"
         $keepers = $athletes->filter(fn ($athlete) => $athlete->is_goalkeeper || isset($conceded[$athlete->id]))->values();
