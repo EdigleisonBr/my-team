@@ -105,13 +105,45 @@ class InvitationTest extends TestCase
         $this->travel(1)->minutes();
         $second = $this->sendInvitation();
 
-        $this->get($first)->assertRedirect(route('login'))->assertSessionHasErrors('email');
+        $this->get($first)->assertRedirect(route('login'))->assertSessionHasErrors('login');
         $this->get($second)->assertOk();
+    }
+
+    public function test_active_admin_creates_a_new_password_with_a_fresh_link(): void
+    {
+        $user = User::factory()->forClub(Club::factory()->create())->create(['phone' => '5516991335152']);
+        $url = app(InvitationService::class)->issue($user);
+
+        // Enquanto não usa o link, a senha antiga continua valendo
+        $this->post('/login', ['login' => '16991335152', 'password' => 'password'])->assertRedirect(route('admin.dashboard'));
+        auth()->logout();
+
+        $this->get($url)->assertOk()->assertSee('Crie uma senha nova')->assertSee('(16) 99133-5152');
+        $this->post($url, ['password' => 'outra-senha-123', 'password_confirmation' => 'outra-senha-123'])
+            ->assertRedirect(route('admin.dashboard'))
+            ->assertSessionHas('success', 'Senha nova criada.');
+        auth()->logout();
+
+        $this->assertTrue(Hash::check('outra-senha-123', $user->fresh()->password));
+        $this->assertNull($user->fresh()->invited_at);
+        $this->get($url)->assertRedirect(route('login')); // o link vale uma vez só
+    }
+
+    public function test_current_link_is_rebuilt_the_same_until_a_new_one_is_issued(): void
+    {
+        $service = app(InvitationService::class);
+        $issued = $service->issue($this->user);
+
+        $this->assertSame($issued, $service->url($this->user->fresh()));
+
+        $this->travel(7)->days();
+        $this->travel(1)->minutes();
+        $this->assertNull($service->url($this->user->fresh())); // vencido: a plataforma oferece "Gerar novo convite"
     }
 
     public function test_invited_user_cannot_log_in_before_setting_password(): void
     {
-        $this->post('/login', ['email' => $this->user->email, 'password' => ''])->assertSessionHasErrors();
+        $this->post('/login', ['login' => $this->user->email, 'password' => ''])->assertSessionHasErrors();
         $this->assertGuest();
     }
 }

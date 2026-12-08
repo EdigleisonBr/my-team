@@ -2,10 +2,13 @@
 
 namespace App\Http\Requests\Platform;
 
+use App\Http\Requests\Concerns\ValidatesAdminContact;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreClubAdminRequest extends FormRequest
 {
+    use ValidatesAdminContact;
+
     public function authorize(): bool
     {
         return (bool) $this->user()?->is_platform_admin;
@@ -13,24 +16,21 @@ class StoreClubAdminRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $this->merge(['email' => mb_strtolower(trim((string) $this->input('email')))]);
+        $this->normalizeContact();
     }
 
     public function rules(): array
     {
-        return [
-            'name' => ['required', 'string', 'max:120'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-        ];
+        return ['name' => ['required', 'string', 'max:120'], ...$this->contactRules()];
     }
 
     public function attributes(): array
     {
-        return ['name' => 'nome', 'email' => 'e-mail'];
+        return ['name' => 'nome', 'phone' => 'celular', 'email' => 'e-mail'];
     }
 
     public function messages(): array
     {
-        return ['email.unique' => 'Esse e-mail já é usado por outro usuário.'];
+        return $this->contactMessages();
     }
 }

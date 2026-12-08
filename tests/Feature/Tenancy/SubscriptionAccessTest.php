@@ -34,7 +34,7 @@ class SubscriptionAccessTest extends TestCase
     {
         $user = User::factory()->forClub($this->makeClub())->create();
 
-        $this->post('/login', ['email' => $user->email, 'password' => 'password'])->assertRedirect(route('admin.dashboard'));
+        $this->post('/login', ['login' => $user->email, 'password' => 'password'])->assertRedirect(route('admin.dashboard'));
         $this->get('/admin')->assertOk()->assertSee($user->club->team->name);
     }
 
@@ -44,7 +44,7 @@ class SubscriptionAccessTest extends TestCase
         $user = User::factory()->forClub($club)->create();
 
         $this->assertTrue($club->isActive());
-        $this->post('/login', ['email' => $user->email, 'password' => 'password'])->assertRedirect(route('admin.dashboard'));
+        $this->post('/login', ['login' => $user->email, 'password' => 'password'])->assertRedirect(route('admin.dashboard'));
         $this->get('/'.$club->slug)->assertOk();
     }
 
@@ -54,9 +54,9 @@ class SubscriptionAccessTest extends TestCase
         $user = User::factory()->forClub($this->makeClub($state))->create();
 
         $this->from('/login')
-            ->post('/login', ['email' => $user->email, 'password' => 'password'])
+            ->post('/login', ['login' => $user->email, 'password' => 'password'])
             ->assertRedirect('/login')
-            ->assertSessionHasErrors(['email' => self::SUSPENDED_MESSAGE]);
+            ->assertSessionHasErrors(['login' => self::SUSPENDED_MESSAGE]);
 
         $this->assertGuest();
     }
@@ -76,7 +76,7 @@ class SubscriptionAccessTest extends TestCase
 
         $this->get('/admin')
             ->assertRedirect('/login')
-            ->assertSessionHasErrors(['email' => self::SUSPENDED_MESSAGE]);
+            ->assertSessionHasErrors(['login' => self::SUSPENDED_MESSAGE]);
 
         $this->assertGuest();
     }

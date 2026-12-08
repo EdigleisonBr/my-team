@@ -6,6 +6,7 @@ use App\Actions\Fortify\ResetUserPassword;
 use App\Actions\Fortify\UpdateUserPassword;
 use App\Http\Responses\LoginResponse;
 use App\Models\User;
+use App\Support\PhoneNumber;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -29,9 +30,9 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::updateUserPasswordsUsing(UpdateUserPassword::class);
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
 
-        // Login: recusa convite pendente e time com assinatura inativa (RN-C05)
+        // Login pelo celular (qualquer formato) ou e-mail; recusa convite pendente e time com assinatura inativa (RN-C05)
         Fortify::authenticateUsing(function (Request $request) {
-            $user = User::where('email', $request->input(Fortify::username()))->first();
+            $user = User::findForLogin($request->input(Fortify::username()));
 
             if (! $user || $user->hasPendingInvitation() || ! Hash::check($request->input('password'), $user->password)) {
                 return null;
@@ -49,9 +50,10 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::requestPasswordResetLinkView(fn () => view('auth.forgot-password'));
         Fortify::resetPasswordView(fn (Request $request) => view('auth.reset-password', ['request' => $request]));
 
-        // 5 tentativas por minuto por e-mail e IP (seção 8.6)
+        // 5 tentativas por minuto por login e IP (seção 8.6); o celular conta igual em qualquer formato
         RateLimiter::for('login', function (Request $request) {
-            $throttleKey = Str::transliterate(Str::lower($request->input(Fortify::username())).'|'.$request->ip());
+            $login = (string) $request->input(Fortify::username());
+            $throttleKey = Str::transliterate(Str::lower(PhoneNumber::normalize($login) ?? $login).'|'.$request->ip());
 
             return Limit::perMinute(5)->by($throttleKey);
         });

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\PhoneNumber;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -17,6 +18,7 @@ class User extends Authenticatable
     protected $fillable = [
         'name',
         'email',
+        'phone',
         'password',
     ];
 
@@ -35,6 +37,24 @@ class User extends Authenticatable
         ];
     }
 
+    // Login pelo celular (em qualquer formato) ou pelo e-mail
+    public static function findForLogin(?string $login): ?self
+    {
+        $login = trim((string) $login);
+
+        if ($login === '') {
+            return null;
+        }
+
+        if (str_contains($login, '@')) {
+            return static::where('email', mb_strtolower($login))->first();
+        }
+
+        $phone = PhoneNumber::normalize($login);
+
+        return $phone ? static::where('phone', $phone)->first() : null;
+    }
+
     // Time cliente que o usuário administra (no máximo um, PER-02)
     public function club(): BelongsTo
     {
@@ -45,6 +65,12 @@ class User extends Authenticatable
     public function hasPendingInvitation(): bool
     {
         return $this->password === null;
+    }
+
+    // Celular para exibir: (16) 99133-5152
+    public function phoneDisplay(): ?string
+    {
+        return PhoneNumber::display($this->phone);
     }
 
     // Iniciais para o avatar do menu do usuário (ex.: "Edigleison Silva" → "ES")

@@ -23,7 +23,7 @@ class AuthenticationTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $response = $this->post('/login', ['email' => $user->email, 'password' => 'password']);
+        $response = $this->post('/login', ['login' => $user->email, 'password' => 'password']);
 
         $this->assertAuthenticatedAs($user);
         $response->assertRedirect(route('admin.dashboard'));
@@ -34,7 +34,7 @@ class AuthenticationTest extends TestCase
     {
         $user = User::factory()->platformAdmin()->create();
 
-        $this->post('/login', ['email' => $user->email, 'password' => 'password'])
+        $this->post('/login', ['login' => $user->email, 'password' => 'password'])
             ->assertRedirect(route('platform.dashboard'));
     }
 
@@ -43,9 +43,9 @@ class AuthenticationTest extends TestCase
         $user = User::factory()->create();
 
         $this->from('/login')
-            ->post('/login', ['email' => $user->email, 'password' => 'wrong-password'])
+            ->post('/login', ['login' => $user->email, 'password' => 'wrong-password'])
             ->assertRedirect('/login')
-            ->assertSessionHasErrors(['email' => 'E-mail ou senha incorretos.']);
+            ->assertSessionHasErrors(['login' => 'Celular, e-mail ou senha incorretos.']);
 
         $this->assertGuest();
     }
@@ -55,13 +55,39 @@ class AuthenticationTest extends TestCase
         $user = User::factory()->create();
 
         for ($i = 0; $i < 5; $i++) {
-            $this->post('/login', ['email' => $user->email, 'password' => 'wrong-password']);
+            $this->post('/login', ['login' => $user->email, 'password' => 'wrong-password']);
         }
 
-        $this->post('/login', ['email' => $user->email, 'password' => 'password'])
+        $this->post('/login', ['login' => $user->email, 'password' => 'password'])
             ->assertStatus(429);
 
         $this->assertGuest();
+    }
+
+    public function test_admin_logs_in_with_the_phone_typed_in_any_format(): void
+    {
+        $user = User::factory()->forClub(Club::factory()->create())->create(['phone' => '5516991335152', 'email' => null]);
+
+        foreach (['(16) 99133-5152', '16991335152', '+55 16 99133 5152'] as $typed) {
+            $this->post('/login', ['login' => $typed, 'password' => 'password'])->assertRedirect(route('admin.dashboard'));
+            $this->assertAuthenticatedAs($user);
+            auth()->logout();
+        }
+
+        $this->post('/login', ['login' => '(16) 99999-0000', 'password' => 'password'])
+            ->assertSessionHasErrors(['login' => 'Celular, e-mail ou senha incorretos.']);
+        $this->assertGuest();
+    }
+
+    public function test_forgot_password_offers_whatsapp_and_email(): void
+    {
+        config(['meutime.sales_whatsapp' => '5516991335152']);
+
+        $this->get(route('password.request'))
+            ->assertOk()
+            ->assertSee('Pedir link novo no WhatsApp')
+            ->assertSee('https://wa.me/5516991335152?text=', false)
+            ->assertSee('Enviar link por e-mail');
     }
 
     public function test_user_logs_out(): void

@@ -2,12 +2,15 @@
 
 namespace App\Http\Requests\Platform;
 
+use App\Http\Requests\Concerns\ValidatesAdminContact;
 use App\Models\Team;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
 
 class StoreClubRequest extends FormRequest
 {
+    use ValidatesAdminContact;
+
     public function authorize(): bool
     {
         return (bool) $this->user()?->is_platform_admin;
@@ -15,7 +18,7 @@ class StoreClubRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $this->merge(['email' => mb_strtolower(trim((string) $this->input('email')))]);
+        $this->normalizeContact();
     }
 
     public function rules(): array
@@ -24,7 +27,7 @@ class StoreClubRequest extends FormRequest
             'team_name' => ['required', 'string', 'max:80'],
             'reference' => ['nullable', 'string', 'max:80'],
             'responsible_name' => ['required', 'string', 'max:120'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            ...$this->contactRules(),
             'active_until' => ['required', 'date', 'after_or_equal:today'],
         ];
     }
@@ -53,6 +56,7 @@ class StoreClubRequest extends FormRequest
             'team_name' => 'nome do time',
             'reference' => 'referência',
             'responsible_name' => 'nome do responsável',
+            'phone' => 'celular',
             'email' => 'e-mail',
             'active_until' => 'ativo até',
         ];
@@ -60,8 +64,6 @@ class StoreClubRequest extends FormRequest
 
     public function messages(): array
     {
-        return [
-            'email.unique' => 'Esse e-mail já é usado por outro usuário.',
-        ];
+        return $this->contactMessages();
     }
 }

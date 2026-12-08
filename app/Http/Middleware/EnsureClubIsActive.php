@@ -34,7 +34,7 @@ class EnsureClubIsActive
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
-            return redirect()->route('login')->withErrors(['email' => __('auth.club_suspended')]);
+            return redirect()->route('login')->withErrors(['login' => __('auth.club_suspended')]);
         }
 
         $this->currentClub->set($club);

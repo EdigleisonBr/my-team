@@ -6,6 +6,7 @@
 <head>
     @include('layouts.partials.sneat-head')
     <link rel="stylesheet" href="{{ asset('assets/sneat/vendor/css/pages/page-auth.css') }}">
+    @vite(['resources/css/admin.css', 'resources/js/auth.js'])
 </head>
 
 <body>

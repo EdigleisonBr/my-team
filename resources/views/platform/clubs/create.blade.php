@@ -1,7 +1,11 @@
-{{-- Novo cliente: cria o time no catálogo, o cliente e o usuário, e envia o convite (RN-C01) --}}
+{{-- Novo cliente: cria o time no catálogo, o cliente e o usuário, e gera o convite para mandar pelo WhatsApp (RN-C01) --}}
 @extends('layouts.platform')
 
 @section('title', 'Novo cliente')
+
+@push('scripts')
+    @vite('resources/js/platform/clubs.js')
+@endpush
 
 @section('content')
     <div class="row justify-content-center">
@@ -35,23 +39,34 @@
                         </div>
 
                         <h6 class="text-muted text-uppercase small">Responsável</h6>
+                        <div class="mb-3">
+                            <label class="form-label" for="responsible_name">Nome</label>
+                            <input id="responsible_name" name="responsible_name" value="{{ old('responsible_name') }}" maxlength="120"
+                                class="form-control @error('responsible_name') is-invalid @enderror" required>
+                            @error('responsible_name')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
                         <div class="row g-3 mb-4">
                             <div class="col-md-6">
-                                <label class="form-label" for="responsible_name">Nome</label>
-                                <input id="responsible_name" name="responsible_name" value="{{ old('responsible_name') }}" maxlength="120"
-                                    class="form-control @error('responsible_name') is-invalid @enderror" required>
-                                @error('responsible_name')
+                                <label class="form-label" for="phone">Celular / WhatsApp</label>
+                                <input type="tel" id="phone" name="phone" value="{{ \App\Support\PhoneNumber::forInput(old('phone')) }}" inputmode="tel"
+                                    autocomplete="off" placeholder="(16) 99999-9999" data-phone
+                                    class="form-control @error('phone') is-invalid @enderror" required>
+                                @error('phone')
                                     <div class="invalid-feedback">{{ $message }}</div>
+                                @else
+                                    <div class="form-text">Recebe o convite pelo WhatsApp e é com ele que o responsável entra no sistema.</div>
                                 @enderror
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label" for="email">E-mail</label>
-                                <input type="email" id="email" name="email" value="{{ old('email') }}"
-                                    class="form-control @error('email') is-invalid @enderror" required>
+                                <label class="form-label" for="email">E-mail <span class="text-muted">(opcional)</span></label>
+                                <input type="email" id="email" name="email" value="{{ old('email') }}" autocomplete="off"
+                                    class="form-control @error('email') is-invalid @enderror">
                                 @error('email')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @else
-                                    <div class="form-text">Recebe o convite para criar a senha.</div>
+                                    <div class="form-text">Se informar, o convite também vai por e-mail e ele pode entrar com o e-mail.</div>
                                 @enderror
                             </div>
                         </div>
@@ -67,7 +82,7 @@
                         </div>
 
                         <div class="d-flex gap-2">
-                            <button type="submit" class="btn btn-primary"><i class="bx bx-send me-1"></i>Criar e enviar convite</button>
+                            <button type="submit" class="btn btn-primary"><i class="bx bx-check me-1"></i>Cadastrar</button>
                             <a href="{{ route('platform.clubs.index') }}" class="btn btn-outline-secondary">Cancelar</a>
                         </div>
                     </form>

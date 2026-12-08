@@ -15,7 +15,7 @@
     ]
   },
   "resources/css/admin.css": {
-    "file": "assets/admin-TcY1WLVF.css",
+    "file": "assets/admin-DXuqP9aR.css",
     "src": "resources/css/admin.css",
     "isEntry": true,
     "name": "admin",
@@ -93,6 +93,21 @@
     "imports": [
       "_team-quick-create-upcjr-wP.js",
       "_shield--3smKBEx.js"
+    ]
+  },
+  "resources/js/auth.js": {
+    "file": "assets/auth-DC8FGJOI.js",
+    "name": "auth",
+    "src": "resources/js/auth.js",
+    "isEntry": true
+  },
+  "resources/js/platform/clubs.js": {
+    "file": "assets/clubs-cuOkPjtI.js",
+    "name": "clubs",
+    "src": "resources/js/platform/clubs.js",
+    "isEntry": true,
+    "imports": [
+      "_phone-mask-eSAOOnnu.js"
     ]
   },
   "resources/js/platform/teams.js": {

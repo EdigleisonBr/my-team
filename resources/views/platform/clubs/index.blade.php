@@ -57,7 +57,7 @@
                             </td>
                             <td class="d-none d-md-table-cell">
                                 {{ $club->responsible_name ?? '—' }}
-                                <div class="small text-muted">{{ $club->users->first()?->email }}</div>
+                                <div class="small text-muted">{{ $club->users->first()?->phoneDisplay() ?? $club->users->first()?->email }}</div>
                             </td>
                             <td class="d-none d-sm-table-cell">{{ $club->active_until->format('d/m/Y') }}</td>
                             <td>

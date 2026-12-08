@@ -83,6 +83,7 @@ Route::middleware(['auth', 'platform.admin'])->prefix('platform')->name('platfor
     Route::put('clubs/{club}/reactivate', [ClubController::class, 'reactivate'])->name('clubs.reactivate');
     Route::post('clubs/{club}/invite', [ClubController::class, 'invite'])->middleware('throttle:invitations')->name('clubs.invite');
     Route::post('clubs/{club}/admins', [ClubController::class, 'storeAdmin'])->middleware('throttle:invitations')->name('clubs.admins.store');
+    Route::delete('clubs/{club}/admins/{user}', [ClubController::class, 'destroyAdmin'])->name('clubs.admins.destroy');
 
     // Catálogo de times: cadastrar e editar qualquer time, excluir sem partidas e mesclar duplicados (RN-T05 a T07)
     Route::get('teams/check', [TeamController::class, 'check'])->name('teams.check');

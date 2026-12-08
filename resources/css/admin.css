@@ -120,3 +120,15 @@
   .match-tabs .nav-link .bx { font-size: 1.2rem; }
   .match-search { max-width: none; width: 100%; }
 }
+
+/* Botão do WhatsApp (convite e link de nova senha) */
+.btn-whatsapp { background: #25d366; border-color: #25d366; color: #fff; font-weight: 600; }
+.btn-whatsapp:hover, .btn-whatsapp:focus { background: #1ebe5a; border-color: #1ebe5a; color: #fff; }
+.btn-whatsapp i { font-size: 1.25rem; vertical-align: -3px; }
+/* Administrador que acabou de ganhar um link: destaque até enviar */
+.admin-highlight { background: #f0fdf4; box-shadow: inset 4px 0 0 #25d366; }
+/* O Edge tem um "olho" próprio no campo de senha; o nosso botão "Mostrar" já faz isso */
+input[type="password"]::-ms-reveal, input[type="password"]::-ms-clear { display: none; }
+/* Olho do campo de senha: botão sem aparência de botão, igual ao ícone do tema */
+.password-eye { background: #fff; border: 1px solid #d9dee3; border-left: 0; color: #697a8d; }
+.password-eye:focus-visible { outline: 2px solid #0f766e; outline-offset: -2px; }
