@@ -43,7 +43,8 @@ class MatchGoalService
             ->whereIn('matches.status', [MatchStatus::Played->value, MatchStatus::Walkover->value])
             ->where('match_goals.type', GoalType::Athlete->value)
             ->groupBy('match_goals.athlete_id')
-            ->pluck(DB::raw('SUM(match_goals.quantity)'), 'match_goals.athlete_id')
+            ->selectRaw('match_goals.athlete_id AS athlete_id, SUM(match_goals.quantity) AS goals')
+            ->pluck('goals', 'athlete_id')
             ->map(fn ($goals) => (int) $goals);
     }
 
