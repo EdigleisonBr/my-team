@@ -129,7 +129,7 @@
 
                             <fieldset class="mb-3">
                                 <legend class="form-label">Situação</legend>
-                                <div class="btn-group w-100 flex-wrap" role="group">
+                                <div class="btn-group w-100 flex-wrap status-group" role="group">
                                     @foreach (MatchStatus::cases() as $option)
                                         <input type="radio" class="btn-check" name="status" id="status-{{ $option->value }}" value="{{ $option->value }}"
                                             data-counts="{{ $option->countsInStats() ? 1 : 0 }}" data-label="{{ $option->label() }}" @checked($status === $option->value)>

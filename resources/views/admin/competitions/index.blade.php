@@ -19,9 +19,9 @@
 
 @section('content')
     <div class="card">
-        <div class="card-header d-flex flex-wrap gap-3 align-items-center">
-            <h5 class="mb-0 flex-grow-1">Campeonatos <span class="badge bg-label-primary ms-1">{{ $competitions->count() }}</span></h5>
-            <button type="button" class="btn btn-primary" data-competition-new><i class="bx bx-plus me-1"></i>Novo campeonato</button>
+        <div class="card-header d-flex gap-2 gap-md-3 align-items-center">
+            <h5 class="mb-0 flex-grow-1 text-nowrap">Campeonatos <span class="badge bg-label-primary ms-1">{{ $competitions->count() }}</span></h5>
+            <button type="button" class="btn btn-primary btn-mobile-sm text-nowrap" data-competition-new><i class="bx bx-plus me-1"></i>Novo campeonato</button>
         </div>
 
         @if ($competitions->isEmpty())

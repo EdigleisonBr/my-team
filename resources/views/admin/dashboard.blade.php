@@ -9,10 +9,17 @@
 
 @section('content')
     <div class="d-flex flex-wrap align-items-center gap-3 mb-4">
-        <div class="flex-grow-1">
-            <h4 class="mb-0">Olá, {{ \Illuminate\Support\Str::before(auth()->user()->name, ' ') }} 👋</h4>
-            <small class="text-muted">Hoje é {{ now()->translatedFormat('l, d \d\e F') }}</small>
+        {{-- No celular: escudo à esquerda, nome e data ao lado. No desktop: "Olá, nome 👋" --}}
+        <div class="flex-grow-1 d-flex align-items-center gap-3 min-w-0">
+            @php $firstName = \Illuminate\Support\Str::before(auth()->user()->name.' ', ' '); @endphp
+            <div class="d-md-none flex-shrink-0 team-shield-box"><x-shield :team="$team" :size="52" /></div>
+            <div class="min-w-0">
+                <h4 class="mb-0 d-none d-md-block">Olá, {{ $firstName }} 👋</h4>
+                <h4 class="mb-0 d-md-none text-truncate">{{ $firstName }}</h4>
+                <small class="text-muted">Hoje é {{ now()->translatedFormat('l, d \d\e F') }}</small>
+            </div>
         </div>
+        <div class="comp-actions">
         @if ($competitions->isNotEmpty())
             <form method="GET" action="{{ route('admin.dashboard') }}" data-competition-switch>
                 <select name="competition" class="form-select comp-switch" aria-label="Campeonato">
@@ -31,6 +38,7 @@
         @else
             <a href="{{ route('admin.matches.create', array_filter(['competition' => $competition?->id])) }}" class="btn btn-primary"><i class="bx bx-plus me-1"></i>Nova partida</a>
         @endif
+        </div>
     </div>
 
     <div class="row g-3 mb-4">
@@ -176,11 +184,11 @@
             @if ($birthdays->isEmpty())
                 <p class="text-muted mb-0">Ninguém faz aniversário este mês, ou as datas de nascimento ainda não foram preenchidas em Atletas.</p>
             @else
-                <div class="d-flex flex-wrap gap-2">
+                <div class="bday-list">
                     @foreach ($birthdays as $athlete)
                         @php $today = $athlete->hasBirthdayOn(today()); @endphp
-                        <span class="badge {{ $today ? 'bg-primary' : 'bg-label-primary' }} fs-6 fw-semibold">
-                            {{ $athlete->birth_date->format('d/m') }} · {{ $athlete->nickname }}@if ($today) 🎂 hoje @endif
+                        <span class="badge {{ $today ? 'bg-primary bday-today' : 'bg-label-primary' }} fs-6 fw-semibold" @if ($today) title="Aniversário hoje" @endif>
+                            {{ $athlete->birth_date->format('d/m') }} · {{ $athlete->nickname }}@if ($today)<span class="d-none d-md-inline"> 🎂 hoje</span><span class="visually-hidden d-md-none"> (hoje)</span>@endif
                         </span>
                     @endforeach
                 </div>

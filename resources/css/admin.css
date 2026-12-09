@@ -135,3 +135,28 @@ input[type="password"]::-ms-reveal, input[type="password"]::-ms-clear { display:
 /* Olho do campo de senha: botão sem aparência de botão, igual ao ícone do tema */
 .password-eye { background: #fff; border: 1px solid #d9dee3; border-left: 0; color: #697a8d; }
 .password-eye:focus-visible { outline: 2px solid #0f766e; outline-offset: -2px; }
+
+/* ===== Ajustes só para celular (abaixo de 768px) ===== */
+.comp-actions { display: flex; align-items: center; gap: .75rem; }
+.bday-list { display: flex; flex-wrap: wrap; gap: .5rem; }
+@media (max-width: 767.98px) {
+    /* Painel: campeonato e "Nova partida" lado a lado, ocupando a linha */
+    .comp-actions { width: 100%; gap: .5rem; }
+    .comp-actions form { flex: 1; min-width: 0; }
+    .comp-actions .comp-switch { min-width: 0; width: 100%; }
+    .comp-actions .btn { white-space: nowrap; }
+
+    /* Aniversariantes: 2 por linha; aniversário hoje com fundo de destaque */
+    .bday-list { display: grid; grid-template-columns: 1fr 1fr; }
+    .bday-list .badge { overflow: hidden; text-overflow: ellipsis; text-align: left; }
+    .bday-list .badge.bday-today { background: linear-gradient(135deg, #f59e0b, #ea580c) !important; color: #fff; }
+
+    /* Botão menor no celular, para caber ao lado do título */
+    .btn-mobile-sm { padding: .3rem .7rem; font-size: .8125rem; }
+
+    /* Situação da partida: 2 por linha (Agendada | Realizada / W.O. | Cancelada) */
+    .status-group { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+    .status-group > .btn { margin: 0 !important; border-radius: .375rem !important; }
+}
+/* Painel no celular: escudo do time sobre um fundo branco arredondado */
+.team-shield-box { background: #fff; padding: .6rem; border-radius: 1rem; box-shadow: 0 2px 8px rgba(67,89,113,.12); line-height: 0; }
