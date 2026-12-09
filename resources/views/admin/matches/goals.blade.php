@@ -20,11 +20,11 @@
     <div class="row justify-content-center">
         <div class="col-xl-8">
             <div class="card mb-3">
-                <div class="card-body d-flex align-items-center gap-3 flex-wrap">
+                <div class="card-body d-flex align-items-center gap-3 flex-wrap goals-head">
                     <a href="{{ route('admin.matches.index', ['competition' => $match->competition_id]) }}" class="btn btn-icon btn-outline-secondary" aria-label="Voltar para partidas">
                         <i class="bx bx-arrow-back"></i>
                     </a>
-                    <div class="flex-grow-1 min-w-0">
+                    <div class="flex-grow-1 min-w-0 goals-head-info">
                         <small class="text-muted">{{ $match->played_on->translatedFormat('D, d/m/Y') }} · {{ $match->competition->name }}</small>
                         <div class="d-flex align-items-center flex-wrap gap-2 mt-1">
                             <x-shield :team="$home ? $team : $match->opponent" :size="30" />
@@ -37,7 +37,7 @@
                             @endif
                         </div>
                     </div>
-                    <a href="{{ route('admin.matches.edit', $match) }}" class="btn btn-sm btn-outline-primary"><i class="bx bx-edit-alt me-1"></i>Editar placar</a>
+                    <a href="{{ route('admin.matches.edit', $match) }}" class="btn btn-sm btn-outline-primary goals-head-edit"><i class="bx bx-edit-alt me-1"></i>Editar placar</a>
                 </div>
             </div>
 
@@ -147,7 +147,7 @@
                     </div>
                 </div>
 
-                <div class="save-bar rounded d-flex align-items-center gap-3 mb-3">
+                <div class="save-bar rounded d-flex align-items-center gap-3 mb-3 goals-save">
                     {{-- Atalho entre os dois blocos; só faz sentido quando os dois têm gols para atribuir --}}
                     @if ($match->goals_for > 0 && $match->goals_against > 0)
                         <button type="button" class="btn btn-sm btn-outline-primary text-nowrap" data-jump></button>

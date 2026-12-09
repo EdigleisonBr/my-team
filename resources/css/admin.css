@@ -160,3 +160,13 @@ input[type="password"]::-ms-reveal, input[type="password"]::-ms-clear { display:
 }
 /* Painel no celular: escudo do time sobre um fundo branco arredondado */
 .team-shield-box { background: #fff; padding: .6rem; border-radius: 1rem; box-shadow: 0 2px 8px rgba(67,89,113,.12); line-height: 0; }
+
+/* Tela de gols no celular: voltar e "Editar placar" na mesma linha, com a partida embaixo;
+   na barra, atalho à esquerda, Salvar à direita e a mensagem "Faltam..." abaixo dos dois */
+@media (max-width: 767.98px) {
+    .goals-head .goals-head-info { order: 3; flex-basis: 100%; }
+    .goals-head .goals-head-edit { margin-left: auto; }
+    .goals-save { flex-wrap: wrap; row-gap: .5rem; }
+    .goals-save [data-save-message] { order: 3; flex-basis: 100%; }
+    .goals-save [type=submit] { margin-left: auto; }
+}
