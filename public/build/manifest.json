@@ -1,4 +1,8 @@
 {
+  "_clipboard-DQ5DKxvd.js": {
+    "file": "assets/clipboard-DQ5DKxvd.js",
+    "name": "clipboard"
+  },
   "_phone-mask-eSAOOnnu.js": {
     "file": "assets/phone-mask-eSAOOnnu.js",
     "name": "phone-mask"
@@ -15,7 +19,7 @@
     ]
   },
   "resources/css/admin.css": {
-    "file": "assets/admin-DQ-y4uOE.css",
+    "file": "assets/admin-B-BWBmtZ.css",
     "src": "resources/css/admin.css",
     "isEntry": true,
     "name": "admin",
@@ -39,12 +43,13 @@
     "isEntry": true
   },
   "resources/js/admin/athletes.js": {
-    "file": "assets/athletes-Ca4bmFVh.js",
+    "file": "assets/athletes-BJJ-yUue.js",
     "name": "athletes",
     "src": "resources/js/admin/athletes.js",
     "isEntry": true,
     "imports": [
-      "_phone-mask-eSAOOnnu.js"
+      "_phone-mask-eSAOOnnu.js",
+      "_clipboard-DQ5DKxvd.js"
     ]
   },
   "resources/js/admin/club-form.js": {
@@ -102,12 +107,13 @@
     "isEntry": true
   },
   "resources/js/platform/clubs.js": {
-    "file": "assets/clubs-cuOkPjtI.js",
+    "file": "assets/clubs-DdLaa1o0.js",
     "name": "clubs",
     "src": "resources/js/platform/clubs.js",
     "isEntry": true,
     "imports": [
-      "_phone-mask-eSAOOnnu.js"
+      "_phone-mask-eSAOOnnu.js",
+      "_clipboard-DQ5DKxvd.js"
     ]
   },
   "resources/js/platform/teams.js": {

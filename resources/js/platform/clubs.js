@@ -1,29 +1,13 @@
 // Clientes da plataforma: máscara do celular, "Copiar link" do convite / nova senha e confirmação de remover acesso
 import { attachPhoneMask } from '../admin/phone-mask';
+import { copyText } from '../clipboard';
 
 document.querySelectorAll('[data-phone]').forEach(attachPhoneMask);
-
-// Copia o link; sem a API de área de transferência (http fora do localhost), usa o caminho antigo
-async function copy(text) {
-  try {
-    await navigator.clipboard.writeText(text);
-  } catch {
-    const area = document.createElement('textarea');
-    area.value = text;
-    area.setAttribute('readonly', '');
-    area.style.position = 'fixed';
-    area.style.opacity = '0';
-    document.body.append(area);
-    area.select();
-    document.execCommand('copy');
-    area.remove();
-  }
-}
 
 document.querySelectorAll('[data-copy]').forEach((button) => {
   const label = button.querySelector('[data-copy-label]');
   button.addEventListener('click', async () => {
-    await copy(button.dataset.copy);
+    await copyText(button.dataset.copy);
     label.textContent = 'Copiado!';
     setTimeout(() => { label.textContent = 'Copiar link'; }, 2000);
   });

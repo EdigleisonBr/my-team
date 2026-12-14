@@ -1,5 +1,6 @@
 // Atletas: busca na lista, painel lateral de criar/editar e confirmação de exclusão
 import { attachPhoneMask } from './phone-mask';
+import { copyText } from '../clipboard';
 
 const normalize = (text) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
@@ -94,3 +95,43 @@ document.querySelectorAll('[data-status-switch]').forEach((input) => {
     input.form.submit();
   });
 });
+
+// Copiar Instagram: de um atleta ("@bebel") ou de todos os visíveis na lista ("@bebel @tizil ..."), para marcar nas postagens
+function flashCopied(button) {
+  const icon = button.querySelector('i');
+  icon.className = 'bx bx-check text-success';
+  setTimeout(() => { icon.className = 'bx bx-copy'; }, 1500);
+}
+
+function setupInstagramCopy() {
+  document.querySelectorAll('[data-copy-instagram]').forEach((button) => {
+    button.addEventListener('click', async () => {
+      await copyText(button.dataset.copyInstagram);
+      flashCopied(button);
+    });
+  });
+
+  const allButton = document.querySelector('[data-copy-all-instagram]');
+  if (!allButton) return;
+  const feedback = document.querySelector('[data-copy-all-feedback]');
+  let timer = null;
+
+  allButton.addEventListener('click', async () => {
+    // Respeita a busca: só os atletas que estão aparecendo
+    const handles = [...document.querySelectorAll('[data-athlete-row][data-instagram]')]
+      .filter((row) => !row.hidden)
+      .map((row) => `@${row.dataset.instagram}`);
+
+    clearTimeout(timer);
+    if (handles.length === 0) {
+      feedback.textContent = 'Nenhum na lista';
+    } else {
+      await copyText(handles.join(' '));
+      flashCopied(allButton);
+      feedback.textContent = handles.length === 1 ? '1 copiado' : `${handles.length} copiados`;
+    }
+    timer = setTimeout(() => { feedback.textContent = ''; }, 2500);
+  });
+}
+
+setupInstagramCopy();

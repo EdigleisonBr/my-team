@@ -46,13 +46,24 @@
             </div>
         @else
             <div class="table-responsive text-nowrap">
-                <table class="table table-hover table-compact-sm mb-0">
+                <table class="table table-hover table-compact-sm athletes-table mb-0">
                     <thead>
                         <tr>
                             <th>Atleta</th>
-                            <th>Aniversário</th>
+                            <th><span class="d-none d-md-inline">Aniversário</span><i class="bx bx-cake d-md-none align-middle" title="Aniversário" aria-hidden="true"></i><span class="visually-hidden d-md-none">Aniversário</span></th>
                             <th class="d-none d-md-table-cell">Celular</th>
-                            <th class="d-none d-md-table-cell">Instagram</th>
+                            {{-- No celular a coluna mostra só os botões de copiar, para a tabela não alargar --}}
+                            <th class="text-nowrap position-relative">
+                                <span class="d-none d-md-inline">Instagram</span>
+                                <i class="bx bxl-instagram d-md-none align-middle" aria-hidden="true"></i>
+                                @if ($athletes->whereNotNull('instagram')->isNotEmpty())
+                                    <button type="button" class="btn btn-icon btn-sm btn-text-primary ms-1" data-copy-all-instagram
+                                        title="Copiar todos os Instagrams da lista" aria-label="Copiar todos os Instagrams da lista">
+                                        <i class="bx bx-copy" aria-hidden="true"></i>
+                                    </button>
+                                    <span class="copy-feedback" data-copy-all-feedback role="status" aria-live="polite"></span>
+                                @endif
+                            </th>
                             <th class="text-center">Ativo</th>
                             <th><span class="visually-hidden">Ações</span></th>
                         </tr>
@@ -60,7 +71,7 @@
                     <tbody>
                         @foreach ($athletes as $athlete)
                             @php($hasGoals = $athlete->goals_count + $athlete->conceded_goals_count > 0)
-                            <tr data-athlete-row data-search="{{ $athlete->nickname }} {{ $athlete->full_name }}">
+                            <tr data-athlete-row data-search="{{ $athlete->nickname }} {{ $athlete->full_name }}" @if ($athlete->instagram) data-instagram="{{ $athlete->instagram }}" @endif>
                                 <td>
                                     <div class="d-flex align-items-center gap-2">
                                         <span class="avatar avatar-sm flex-shrink-0"><span class="avatar-initial rounded-circle bg-label-primary">{{ $athlete->initials() }}</span></span>
@@ -77,9 +88,13 @@
                                 </td>
                                 <td>{!! $athlete->birth_date ? e($athlete->birth_date->format('d/m')) : '<span class="text-muted">—</span>' !!}</td>
                                 <td class="d-none d-md-table-cell">{!! $athlete->phone ? e($athlete->phone) : '<span class="text-muted">—</span>' !!}</td>
-                                <td class="d-none d-md-table-cell">
+                                <td class="text-nowrap">
                                     @if ($athlete->instagram)
-                                        <a href="https://instagram.com/{{ $athlete->instagram }}" target="_blank" rel="noopener">{{ '@'.$athlete->instagram }}</a>
+                                        <a href="https://instagram.com/{{ $athlete->instagram }}" target="_blank" rel="noopener" class="d-none d-md-inline">{{ '@'.$athlete->instagram }}</a>
+                                        <button type="button" class="btn btn-icon btn-sm btn-text-secondary ms-md-1" data-copy-instagram="{{ '@'.$athlete->instagram }}"
+                                            title="Copiar {{ '@'.$athlete->instagram }}" aria-label="Copiar o Instagram de {{ $athlete->nickname }}">
+                                            <i class="bx bx-copy" aria-hidden="true"></i>
+                                        </button>
                                     @else
                                         <span class="text-muted">—</span>
                                     @endif

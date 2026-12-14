@@ -170,3 +170,12 @@ input[type="password"]::-ms-reveal, input[type="password"]::-ms-clear { display:
     .goals-save [data-save-message] { order: 3; flex-basis: 100%; }
     .goals-save [type=submit] { margin-left: auto; }
 }
+/* Atletas: aviso "N copiados" flutua sob o botão, sem alargar a coluna */
+.copy-feedback { position: absolute; top: calc(100% - 6px); left: .5rem; z-index: 2; white-space: nowrap; font-size: .75rem; font-weight: 600; text-transform: none; letter-spacing: 0; color: #fff; background: #198754; border-radius: 999px; padding: 2px 8px; pointer-events: none; }
+.copy-feedback:empty { display: none; }
+
+/* Atletas no celular: espaço mais justo, para a coluna de copiar Instagram caber sem rolar */
+@media (max-width: 575.98px) {
+  .athletes-table.table-compact-sm > :not(caption) > * > * { padding-left: .35rem; padding-right: .35rem; }
+  .athletes-table.table-compact-sm > :not(caption) > * > *:first-child { padding-left: .75rem; }
+}

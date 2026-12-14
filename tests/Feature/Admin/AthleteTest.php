@@ -166,6 +166,26 @@ class AthleteTest extends TestCase
             ->assertSee('Bebel ativo');
     }
 
+    public function test_list_has_instagram_copy_buttons(): void
+    {
+        $this->athlete(['nickname' => 'Bebel', 'instagram' => 'bebel.10']);
+        $this->athlete(['nickname' => 'Tizil']);
+
+        $this->get(route('admin.athletes.index'))
+            ->assertOk()
+            ->assertSee('data-copy-all-instagram', false)
+            ->assertSee('data-copy-instagram="@bebel.10"', false)
+            ->assertSee('data-instagram="bebel.10"', false)
+            ->assertSee('Copiar o Instagram de Bebel');
+    }
+
+    public function test_copy_all_button_is_hidden_without_instagrams(): void
+    {
+        $this->athlete(['nickname' => 'Tizil']);
+
+        $this->get(route('admin.athletes.index'))->assertOk()->assertDontSee('data-copy-all-instagram', false);
+    }
+
     public function test_reactivation_is_refused_when_nickname_is_in_use(): void
     {
         $inactive = $this->athlete(['nickname' => 'Bebel', 'is_active' => false]);
